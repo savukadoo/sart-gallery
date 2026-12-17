@@ -25,8 +25,8 @@ const TOPICS=[
     'Remove from SART App deletes a saved upload or download. Included artwork is hidden instead and can return through Restore included artwork in Settings.'
   ],tip:'There is no recycle bin for deleted uploads or downloaded art. Upload or download them again if needed. Originals on your phone or computer stay there.'},
   {id:'display',title:'Artwork display',steps:[
-    'Display an image, press OK and choose Frame & mat to change its frame, mat colour, paper edge and image fit.',
-    'Bevelled thin and Bevelled thick add depth to the paper edge. Choose No mat to hide the paper surround.',
+    'Display a picture, press OK and choose Frame & mat. Pick a frame, then open Mat to choose the finish, width and colour.',
+    'Try Double mat for a second border, Textured linen for a woven surface or Float mount for a raised print. Choose Narrow, Standard or Wide. No mat hides the surround.',
     'Use Brightness & contrast to adjust the artwork’s appearance. These controls change SART’s image, rather than the TV’s hardware picture settings.',
     'To set a shared look, open Settings → Frame & mat for all artwork → Choose look, then apply it to all artwork.'
   ],tip:'A shared look applies to existing and future images. You can customise an individual image again afterwards.'},
@@ -43,7 +43,7 @@ const TOPICS=[
     'Return to the TV, choose Back to connection and scan the HTTPS QR. Keep Add photos open; choose New code if a connection has expired.'
   ],tip:'To remove the iPhone profile later, use Settings → General → VPN & Device Management. Setup downloads use HTTP for public files only; photos and pairing use HTTPS.'},
   {id:'native-art',title:'Samsung Art Mode',native:true,steps:[
-    'On a supported Frame, display an image, press OK and choose Samsung Art Mode. Turn on Include SART frame & mat to include its bevel and image fit.',
+    'On a supported Frame, display a picture, press OK and choose Samsung Art Mode. Turn on Include SART frame & mat to keep the frame, mat width, finish, colour and fit.',
     'Check the preview, then choose Add & show in Art Mode. A matching saved copy says Already in Samsung Art and is reused. A changed look creates a separate copy.',
     'Settings → Samsung Art Mode → Manage collection lets you preview, show or delete images in Samsung’s My Photos library.',
     'Samsung’s Art Mode takes over the display and its own picture, mat, sleep and sensor settings. The SART original remains separate.'

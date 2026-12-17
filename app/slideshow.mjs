@@ -1,3 +1,4 @@
+import {displayMount} from './native-composition.mjs';
 // Only artwork layers animate. The frame, mat, bevel and remote controls remain
 // outside the animation. Old loads/animations cannot replace a newer artwork.
 export const ARTWORK_MOTION_DURATION=18000;
@@ -16,12 +17,11 @@ export class ArtworkPresenter {
  // Motion belongs to the displayed artwork. Automatic image changes have their
  // own timer; pausing that timer must not silently disable manual-browsing motion.
  setMotionActive(active){this.motionActive=active;this.updateMotion();}
- applyLook(){
+ applyLook(image=this.layer?.querySelector('img')){
   const {look,matte,brightness,contrast}=this.scene;
   this.canvas.classList.toggle('no-matte',look.matte==='none');
   this.canvas.style.setProperty('--matte',matte);this.canvas.style.setProperty('--brightness',brightness);this.canvas.style.setProperty('--contrast',contrast);
-  this.canvas.querySelector('.picture-frame').dataset.frame=look.frame;
-  this.canvas.querySelector('.mat-surface').dataset.matStyle=look.matStyle;
+  displayMount(this.canvas,look,image);
  }
  setScene(canvas,scene){
   if(this.canvas!==canvas){this.clear();this.canvas=canvas;}
@@ -39,7 +39,7 @@ export class ArtworkPresenter {
    if(okay&&image.decode)try{await image.decode();}catch{okay=false;}
    if(generation!==this.generation||!canvas.isConnected)return;
    if(!okay){this.busy=false;this.onError('This artwork could not be displayed. Try the next image.');this.onSettled();return;}
-   this.applyLook();image.style.objectFit=this.scene.look.fit;const window=canvas.querySelector('.art-window'),old=this.layer;
+   this.applyLook(image);image.style.objectFit=this.scene.look.fit;const window=canvas.querySelector('.art-window'),old=this.layer;
    // Freeze the outgoing artwork's current pan/zoom before cancelling its player.
    if(old&&this.motionAnimation)this.stopMotion(true);
    const layer=document.createElement('div');layer.className='art-layer';

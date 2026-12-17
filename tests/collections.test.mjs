@@ -82,7 +82,7 @@ test('existing demo IDs keep favourites and saved artwork appearance addressable
   for(const id of ['demo-27992','demo-16568','demo-28560','demo-20684']){
     assert.equal(DEMO_PHOTOS.find(p=>p.id===id)?.collectionId,'light-water');
     const looks={[id]:{matte:'antique',fit:'contain',frame:'walnut'}};
-    assert.deepEqual(normaliseLook(looks[id]),{...looks[id],matStyle:'flat'});
+    assert.deepEqual(normaliseLook(looks[id]),{...looks[id],matStyle:'flat',matWidth:'standard'});
   }
 });
 

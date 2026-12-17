@@ -1,12 +1,13 @@
 import {hasOwn} from './compat.mjs';
 export const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
 export const MAX_LIBRARY_BYTES = 200 * 1024 * 1024;
-export const DEFAULTS = Object.freeze({ interval: 300, order: 'sequence', transition:'crossfade', transitionDuration:1, motion:'off', resume: false, brightness: 1, contrast:1, matte: 'paper', fit: 'cover', frame:'none', matStyle:'flat' });
+export const DEFAULTS = Object.freeze({ interval: 300, order: 'sequence', transition:'crossfade', transitionDuration:1, motion:'off', resume: false, brightness: 1, contrast:1, matte: 'paper', fit: 'cover', frame:'none', matStyle:'flat', matWidth:'standard' });
 export const TRANSITIONS = Object.freeze({none:'None',crossfade:'Crossfade',dark:'Fade through dark',slide:'Slide'});
-export const MATTES = Object.freeze({ paper:'#e8e4dc',antique:'#bca98b',linen:'#c6b9a2',taupe:'#817568',stone:'#777b78',slate:'#46505a',white:'#faf9f5',ink:'#191b20',none:'#070809' });
-export const MAT_NAMES = Object.freeze({paper:'Warm paper',antique:'Antique paper',linen:'Natural linen',taupe:'Warm taupe',stone:'Soft stone',slate:'Slate',white:'Soft white',ink:'Charcoal',none:'No mat'});
-export const MAT_STYLES = Object.freeze({flat:'Flat',bevel:'Bevelled thin','bevel-thick':'Bevelled thick'});
-export const FRAMES = Object.freeze({none:'No frame',white:'Gallery white',teak:'Natural teak',walnut:'Dark walnut',gold:'Sand gold',shadow:'Shadow box'});
+export const MATTES = Object.freeze({ paper:'#e8e4dc',antique:'#bca98b',linen:'#c6b9a2',taupe:'#817568',stone:'#777b78',slate:'#46505a',white:'#faf9f5',ink:'#191b20',indigo:'#283853',eucalyptus:'#9da997',clay:'#bb8976',mulberry:'#633c4c',none:'#070809' });
+export const MAT_NAMES = Object.freeze({paper:'Warm paper',antique:'Antique paper',linen:'Natural linen',taupe:'Warm taupe',stone:'Soft stone',slate:'Slate',white:'Soft white',ink:'Charcoal',indigo:'Deep indigo',eucalyptus:'Eucalyptus',clay:'Soft clay',mulberry:'Mulberry',none:'No mat'});
+export const MAT_STYLES = Object.freeze({flat:'Flat',bevel:'Bevelled thin','bevel-thick':'Bevelled thick',double:'Double mat',woven:'Textured linen',float:'Float mount'});
+export const MAT_WIDTHS = Object.freeze({narrow:'Narrow',standard:'Standard',wide:'Wide'});
+export const FRAMES = Object.freeze({none:'No frame',white:'Gallery white',teak:'Natural teak',walnut:'Dark walnut',gold:'Sand gold',shadow:'Shadow box',gilt:'Antique gold',oak:'Pale oak',sage:'Stepped sage',black:'Slim black'});
 
 export function photosInCollection(photos,id='') {
   return id?photos.filter(photo=>(photo.collectionId||(photo.demo?'light-water':'my-photos'))===id):photos;
@@ -69,7 +70,8 @@ export function normaliseLook(value={}) {
   return {matte:hasOwn(MATTES,value.matte)?value.matte:DEFAULTS.matte,
     fit:value.fit==='contain'?'contain':DEFAULTS.fit,
     frame:hasOwn(FRAMES,value.frame)?value.frame:'none',
-    matStyle:hasOwn(MAT_STYLES,value.matStyle)?value.matStyle:'flat'};
+    matStyle:hasOwn(MAT_STYLES,value.matStyle)?value.matStyle:'flat',
+    matWidth:typeof value.matWidth==='string'&&hasOwn(MAT_WIDTHS,value.matWidth)?value.matWidth:DEFAULTS.matWidth};
 }
 
 export function safeText(value) {
@@ -86,10 +88,7 @@ export function normaliseSettings(value = {}) {
     resume: value.resume === true,
     brightness: Math.max(0.35, Math.min(1, Number(value.brightness) || 1)),
     contrast: Math.max(0.5, Math.min(1.5, Number(value.contrast) || 1)),
-    matte: hasOwn(MATTES, value.matte) ? value.matte : DEFAULTS.matte,
-    fit: value.fit === 'contain' ? 'contain' : DEFAULTS.fit,
-    frame: hasOwn(FRAMES,value.frame) ? value.frame : DEFAULTS.frame,
-    matStyle: hasOwn(MAT_STYLES,value.matStyle) ? value.matStyle : DEFAULTS.matStyle,
+    ...normaliseLook(value),
   };
 }
 
@@ -98,12 +97,12 @@ export function artworkLook(settings, saved={}) {
 }
 
 export function applyGlobalAppearance(settings, looks, appearance) {
-  const {matte,frame,matStyle}=normaliseLook(appearance);
+  const {matte,frame,matStyle,matWidth}=normaliseLook(appearance);
   const remaining=Object.fromEntries(Object.entries(looks).map(([id,look])=>{
-    const {matte:oldMat,frame:oldFrame,matStyle:oldStyle,...rest}=look||{};
+    const {matte:oldMat,frame:oldFrame,matStyle:oldStyle,matWidth:oldWidth,...rest}=look||{};
     return [id,rest];
   }));
-  return {settings:normaliseSettings({...settings,matte,frame,matStyle}),looks:remaining};
+  return {settings:normaliseSettings({...settings,matte,frame,matStyle,matWidth}),looks:remaining};
 }
 
 export function validateLibraryUrl(input) {

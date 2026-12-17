@@ -2,9 +2,9 @@
 
 SART Gallery lets you put a painting or a favourite photo on your Samsung TV. You don’t need The Frame.
 
-Open **Light & Water**, choose Monet’s *Water Lilies* and press **OK**. Once the controls fade, you’re left with the painting. Press **OK** again to try a different frame, change the mat or start a slideshow.
+Open **Light & Water**, choose Monet’s *Water Lilies* and press **OK**. Once the controls fade, you’re left with the painting.
 
-![Monet’s Water Lilies with a teak frame and a warm paper mat in SART Gallery](design/screenshots/artwork.jpg)
+![Monet’s Water Lilies in an antique gold frame with a wide indigo double mat](design/screenshots/water-lilies.png)
 
 [Try it on your computer](#local-preview) · [Install on a TV](#install-on-a-tv) · [Get help](SUPPORT.md)
 
@@ -14,14 +14,23 @@ There are 60 works to start with, split evenly across **Light & Water**, **Japan
 
 <p>
   <img src="design/screenshots/collections.jpg" width="49%" alt="The four collections, with Light &amp; Water selected">
-  <img src="design/screenshots/frame-and-mat.jpg" width="49%" alt="Choosing a mat colour and bevel for Water Lilies">
+  <img src="design/screenshots/artwork.jpg" width="49%" alt="Hokusai’s The Great Wave in a pale oak frame with a narrow eucalyptus mat">
 </p>
-
-*Screenshots from the browser preview.*
 
 If you like a particular artist, open **Find art** and search by name. You can pick several works at once, save them to a collection and choose **Display now**. Search The Met or Artvee directly, or browse the National Gallery of Art through Wikimedia Commons. You can also add a [Wikimedia Commons category](design/find-art.md) of your own.
 
 For a slideshow, try marking a few pictures as favourites and choosing **Play favourites**. You decide how long each picture stays up, how it changes to the next one and whether it gently pans and zooms.
+
+## Choosing a frame and mat
+
+Press **OK** while a picture is on screen and choose **Frame & mat**. For *The Great Wave*, try **Pale oak** with a narrow **Eucalyptus** mat and the **Textured linen** finish. For the *Water Lilies* look above, choose **Antique gold**, then **Double mat**, **Wide** and **Deep indigo**.
+
+<p>
+  <img src="design/screenshots/frame-and-mat.jpg" width="49%" alt="The frame picker with Pale oak selected for The Great Wave">
+  <img src="design/screenshots/mat.png" width="49%" alt="Choosing the mat finish, width and colour for Water Lilies">
+</p>
+
+You can give each picture its own look or set one for the whole gallery under **Settings → Frame & mat for all artwork**. [See how the frame, mat and image fit work together](design/global-appearance.md).
 
 ## Adding your own photos
 
@@ -33,7 +42,7 @@ SART keeps a display copy on the TV. Your originals stay where they are. There�
 
 ## If you have The Frame
 
-On supported models, open a picture and choose **Samsung Art Mode**. You can send the picture on its own or include your SART frame, mat and bevel. If the same version is already in Samsung’s **My Photos**, SART uses that copy again.
+On supported models, open a picture and choose **Samsung Art Mode**. Turn on **Include SART frame & mat** to keep the look you chose, right down to the width of the mat. SART makes a 4K copy with the frame and mat in the picture. If that version is already in Samsung’s **My Photos**, SART uses it again.
 
 Samsung takes care of the display, motion sensor and sleep settings in Art Mode. You can manage those saved pictures in **Settings → Samsung Art Mode → Manage collection**. [More about Art Mode](design/native-art.md)
 

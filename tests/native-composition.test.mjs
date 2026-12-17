@@ -8,6 +8,30 @@ test('landscape composition preserves the TV layout proportions and the thicker 
  const none=nativeLookGeometry({frame:'none',matte:'none',matStyle:'bevel-thick'});assert.equal(none.frame,0);assert.equal(none.bevel,0);assert.deepEqual(none.image,{x:0,y:0,width:3840,height:2160});
  for(const [w,h]of[[0,2160],[3841,2160],[3840,2161],[Infinity,2160]])assert.throws(()=>nativeLookGeometry(look,w,h));
 });
+test('all new surrounds centre fitted prints and leave more room for art at narrower widths',()=>{
+ for(const frame of ['gilt','oak','sage','black'])for(const matStyle of ['flat','bevel','bevel-thick','double','woven','float']){
+  for(const [width,height] of [[1280,720],[1920,1080],[3840,2160]]){
+   let lastHeight=height;
+   for(const matWidth of ['narrow','standard','wide']){
+    const {image,opening,mat}=nativeLookGeometry({frame,matStyle,matWidth,matte:'clay',fit:'contain'},width,height,{width:300,height:600});
+    assert.ok(image.height>0&&image.height<lastHeight);
+    assert.ok(opening.x>mat.x&&opening.y>mat.y);
+    assert.ok(Math.abs(image.width/image.height-.5)<1e-8);
+    assert.ok(Math.abs(2*image.x+image.width-width)<1e-8&&Math.abs(2*image.y+image.height-height)<1e-8);
+    lastHeight=image.height;
+   }
+  }
+ }
+});
+test('Art Mode reuses standard legacy exports and ignores hidden width choices',()=>{
+ const look={matte:'paper',fit:'cover',frame:'teak',matStyle:'bevel'};
+ assert.equal(nativeLookKey({...look,matWidth:'standard'}),JSON.stringify({renderer:1,width:3840,height:2160,...look}));
+ const keys=['standard','wide','narrow'].map(matWidth=>nativeLookKey({...look,matWidth}));
+ assert.equal(new Set(keys).size,3);
+ const bare={...look,matte:'none',frame:'gilt'};
+ assert.equal(nativeLookKey({...bare,matWidth:'wide',matStyle:'double'}),nativeLookKey(bare));
+ assert.deepEqual(nativeLookGeometry({...bare,matWidth:'wide'}).image,nativeLookGeometry(bare).image);
+});
 test('fit preserves portrait aspect ratio while fill crops symmetrically',()=>{
  const box={x:10,y:20,width:800,height:400},fit=nativeImagePlacement(100,200,box,'contain'),fill=nativeImagePlacement(100,200,box,'cover');
  assert.deepEqual(fit,{x:310,y:20,width:200,height:400});assert.deepEqual(fill,{x:10,y:-580,width:800,height:1600});assert.throws(()=>nativeImagePlacement(0,200,box,'contain'));

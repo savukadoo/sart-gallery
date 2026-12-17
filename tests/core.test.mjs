@@ -38,9 +38,20 @@ test('untrusted library manifests reject path traversal, duplicate IDs and exces
 });
 test('photo titles cannot inject markup into the gallery',()=>{assert.equal(safeText('<img src=x onerror="bad()">'),'&lt;img src=x onerror=&quot;bad()&quot;&gt;');});
 test('legacy artwork looks retain fit and mat without forcing a new frame',()=>{
-  assert.deepEqual(normaliseLook({matte:'ink',fit:'contain'}),{matte:'ink',fit:'contain',frame:'none',matStyle:'flat'});
+  assert.deepEqual(normaliseLook({matte:'ink',fit:'contain'}),{matte:'ink',fit:'contain',frame:'none',matStyle:'flat',matWidth:'standard'});
   for(const frame of Object.keys(FRAMES))assert.equal(normaliseLook({frame}).frame,frame);
-  assert.deepEqual(normaliseLook({matte:'unknown',fit:'stretch',frame:'<invalid>',matStyle:'invalid'}),{matte:'paper',fit:'cover',frame:'none',matStyle:'flat'});
+  assert.deepEqual(normaliseLook({matte:'unknown',fit:'stretch',frame:'<invalid>',matStyle:'invalid'}),{matte:'paper',fit:'cover',frame:'none',matStyle:'flat',matWidth:'standard'});
+});
+test('mat width follows the shared look until overridden and resets without changing fit',()=>{
+ for(const invalid of [undefined,null,'huge',['wide'],'constructor'])assert.equal(normaliseLook({matWidth:invalid}).matWidth,'standard');
+ const current={frame:'oak',matte:'clay',matStyle:'woven',matWidth:'narrow'};
+ assert.equal(artworkLook(current).matWidth,'narrow');
+ const saved={fit:'contain',matWidth:'standard'};
+ assert.equal(artworkLook(current,saved).matWidth,'standard');
+ const {settings,looks}=applyGlobalAppearance(current,{photo:saved},{...current,matWidth:'wide'});
+ assert.deepEqual(looks.photo,{fit:'contain'});
+ assert.deepEqual(artworkLook(settings,looks.photo),{...current,fit:'contain',matWidth:'wide'});
+ assert.equal(saved.matWidth,'standard');
 });
 test('legacy bevel keeps its thin appearance and thick bevel works per artwork and globally',()=>{
  assert.equal(MAT_STYLES.bevel,'Bevelled thin');assert.equal(MAT_STYLES['bevel-thick'],'Bevelled thick');

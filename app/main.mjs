@@ -1,6 +1,6 @@
 import {requestTimeout,setControlsAvailable,handleImeExit} from './compat.mjs';
 import {readLimitedResponse,LIBRARY_JSON_LIMIT} from './response-limits.mjs';
-import { DEFAULTS, MATTES, MAT_NAMES, MAT_STYLES, FRAMES, TRANSITIONS, MAX_LIBRARY_BYTES, safeText, normaliseSettings, normaliseLook, artworkLook, applyGlobalAppearance, photosInCollection, normalisePhotoCollections, assignPhotoCollection, validateLibraryUrl, nextIndex, spatialTarget, formatBytes, validateManifest } from './core.mjs';
+import { DEFAULTS, MATTES, MAT_NAMES, MAT_STYLES, MAT_WIDTHS, FRAMES, TRANSITIONS, MAX_LIBRARY_BYTES, safeText, normaliseSettings, normaliseLook, artworkLook, applyGlobalAppearance, photosInCollection, normalisePhotoCollections, assignPhotoCollection, validateLibraryUrl, nextIndex, spatialTarget, formatBytes, validateManifest } from './core.mjs';
 import { openStore, getSetting, setSetting, setSettings, updateSetting, listPhotos, savePhoto, deletePhoto, updateSavedPhotos, saveUploadedPhoto } from './storage.mjs';
 import { artActive, registerRemote, exitApp, platformStatus, ready } from './platform.mjs';
 import { DEMO_PHOTOS, BUILTIN_COLLECTIONS } from './assets/catalog.mjs';
@@ -11,7 +11,7 @@ import { NativeArt } from './native-art.mjs';
 import { NativeArtManager } from './native-art-manager.mjs';
 import { UploadsManager } from './uploads-manager.mjs';
 import { nativeExportMatch,nativeExportRemember } from './native-art-library.mjs';
-import { renderNativeLook } from './native-composition.mjs';
+import { renderNativeLook, displayMount } from './native-composition.mjs';
 import { FindArtCatalog, FIND_ART_SOURCES, normaliseFindArtHistory, rememberFindArtSearch } from './find-art.mjs';
 import { FindArtSelection, FindArtBatch, normaliseHiddenArtwork } from './find-art-batch.mjs';
 import { FIND_SOURCE_KEY, normaliseFindSources, enabledFindSources, FindSourcesService } from './find-art-sources.mjs';
@@ -20,7 +20,7 @@ import { helpTopics } from './help.mjs';
 
 const root = document.getElementById('app');
 const dialog = document.getElementById('dialog');
-const version = safeText(window.SART_CONFIG?.version || '0.20.4');
+const version = safeText(window.SART_CONFIG?.version || '0.21.0');
 const objects = new Map();
 const state = { photos: [], tab: 'gallery', view: 'gallery', current: '', activeCollection:'', collectionFocus:'', collectionStart:0, settings: { ...DEFAULTS },
   favourites: [], looks: {}, connection: null, syncing: false, online: false, playing: false,
@@ -585,9 +585,9 @@ function renderNativeArtDialog(){
   const working=['checking','saving','opening'].includes(nativeArtPhase),known=!!nativeArtPrepared?.contentId;
   const copy=nativeArtPhase==='checking'?'Checking Samsung Art collection…':nativeArtPhase==='saving'?'Adding artwork to Samsung Art…':nativeArtPhase==='opening'?'Opening Samsung Art Mode…':nativeArtPhase==='error'?nativeArtError:known?'Already in Samsung Art.':'Add this artwork to Samsung Art and show it.';
   const styled=state.nativeArtIncludeLook;
-  const note=styled?(known?'Reuses this styled Samsung copy.':'Saves a separate copy with this image’s frame, mat, bevel and fit.')+' Samsung’s extra mat is removed. Its picture settings still apply. Your original and other copies stay unchanged.':known?'Uses the existing Samsung copy. Samsung’s own mat and picture settings apply in Art Mode.':'A copy will be saved in Samsung’s My Photos. Your original stays in SART. Samsung’s mat and picture settings apply in Art Mode.';
+  const note=styled?(known?'Reuses this styled Samsung copy.':'Saves a separate copy with this image’s frame, mat, width, finish and fit.')+' Samsung’s extra mat is removed. Its picture settings still apply. Your original and other copies stay unchanged.':known?'Uses the existing Samsung copy. Samsung’s own mat and picture settings apply in Art Mode.':'A copy will be saved in Samsung’s My Photos. Your original stays in SART. Samsung’s mat and picture settings apply in Art Mode.';
   const down=working?'native-art-cancel':'native-art-confirm',preview=nativeArtPrepared?.previewUrl||photoUrl(nativeArtPhoto,true);
-  showDialog(`${dialogHead('Samsung Art Mode')}<div class="native-art-body"><div class="native-art-look-row"><div><strong>Include SART frame & mat</strong><small>Includes bevel and image fit. Remembered on this TV.</small></div><button type="button" class="button resume-toggle" data-action="native-art-look" data-focus="native-art-look" role="switch" aria-label="Include SART frame and mat" aria-checked="${styled}" data-nav-up="close-dialog" data-nav-down="${down}" ${working?'disabled':''}><span>${styled?'On':'Off'}</span><span class="toggle-track" aria-hidden="true"></span></button></div><div class="native-art-preview"><img src="${safeText(preview)}" alt="${safeText(nativeArtPhoto.title+(styled?' with SART frame and mat':''))}"><strong>${safeText(nativeArtPhoto.title)}</strong></div><p role="status">${safeText(copy)}</p><p class="native-art-note">${safeText(working&&!known?'Your SART original stays available.':note)}</p></div><div class="dialog-actions">${button('close-dialog',working?'Cancel':'Back','','','native-art-cancel',`data-nav-up="${working?'close-dialog':'native-art-look'}" data-nav-right="native-art-confirm"`)}${working?'':button(nativeArtPhase==='error'?'native-art-check':'native-art-confirm',nativeArtPhase==='error'?'Try again':known?'Show in Art Mode':'Add & show in Art Mode','play','primary','native-art-confirm','data-nav-up="native-art-look" data-nav-left="native-art-cancel"')}</div>`,working?'native-art-cancel':'native-art-confirm',()=>dialog.classList.add('native-art-options'));
+  showDialog(`${dialogHead('Samsung Art Mode')}<div class="native-art-body"><div class="native-art-look-row"><div><strong>Include SART frame & mat</strong><small>Includes mat width, finish and image fit. Remembered on this TV.</small></div><button type="button" class="button resume-toggle" data-action="native-art-look" data-focus="native-art-look" role="switch" aria-label="Include SART frame and mat" aria-checked="${styled}" data-nav-up="close-dialog" data-nav-down="${down}" ${working?'disabled':''}><span>${styled?'On':'Off'}</span><span class="toggle-track" aria-hidden="true"></span></button></div><div class="native-art-preview"><img src="${safeText(preview)}" alt="${safeText(nativeArtPhoto.title+(styled?' with SART frame and mat':''))}"><strong>${safeText(nativeArtPhoto.title)}</strong></div><p role="status">${safeText(copy)}</p><p class="native-art-note">${safeText(working&&!known?'Your SART original stays available.':note)}</p></div><div class="dialog-actions">${button('close-dialog',working?'Cancel':'Back','','','native-art-cancel',`data-nav-up="${working?'close-dialog':'native-art-look'}" data-nav-right="native-art-confirm"`)}${working?'':button(nativeArtPhase==='error'?'native-art-check':'native-art-confirm',nativeArtPhase==='error'?'Try again':known?'Show in Art Mode':'Add & show in Art Mode','play','primary','native-art-confirm','data-nav-up="native-art-look" data-nav-left="native-art-cancel"')}</div>`,working?'native-art-cancel':'native-art-confirm',()=>dialog.classList.add('native-art-options'));
   dialog.querySelector('[data-focus="close-dialog"]').dataset.navDown=working?'native-art-cancel':'native-art-look';
 }
 function clearNativeArtwork(){if(nativeArtPrepared?.previewUrl)URL.revokeObjectURL(nativeArtPrepared.previewUrl);nativeArtPrepared=null;}
@@ -720,19 +720,52 @@ function slideshowControls(){
   </div>`;
 }
 
+const lookChoice={frame:'frame',matte:'mat',matStyle:'mat-style',matWidth:'mat-width',fit:'fit'};
+function lookGrid(look,key,labels,columns,up,down,group,content){
+  const ids=Object.keys(labels),prefix=lookChoice[key],focus=i=>prefix+'-'+ids[i];
+  return `<div class="${prefix}-options" role="group" aria-label="${group}">${ids.map((id,i)=>{
+    const lastRow=Math.floor(i/columns)===Math.floor((ids.length-1)/columns);
+    const left=i%columns?i-1:i,right=i%columns===columns-1?i:Math.min(ids.length-1,i+1);
+    const above=i<columns?up:focus(i-columns),below=lastRow?down:focus(Math.min(ids.length-1,i+columns));
+    const attr=key==='matte'?'matte':prefix;
+    return `<button type="button" class="${prefix}-option" data-action="set-${prefix}" data-${attr}="${id}" data-focus="${focus(i)}" data-nav-left="${focus(left)}" data-nav-right="${focus(right)}" data-nav-up="${above}" data-nav-down="${below}" aria-pressed="${id===look[key]}">${content?content(id):''}<span>${labels[id]}</span><span class="choice-check" aria-hidden="true">✓</span></button>`;
+  }).join('')}</div>`;
+}
+function frameGrid(photo,look){
+  const url=safeText(photoUrl(photo,true));
+  return lookGrid(look,'frame',FRAMES,2,'look-tab-frame','mat-done','Frame style',id=>
+    `<span class="mini-frame picture-frame" data-frame="${id}" style="--matte:${MATTES.paper};--fit:cover;--brightness:1"><span class="mat-surface"><span class="art-window"><img src="${url}" alt=""></span></span>${['top','right','bottom','left'].map(side=>`<i class="frame-rail ${side}" aria-hidden="true"></i>`).join('')}</span>`);
+}
+function matGrid(look){
+  const width='mat-width-'+look.matWidth;
+  return `<div class="mat-picker">${lookGrid(look,'matStyle',MAT_STYLES,3,'look-tab-mat',width,'Mat finish')}
+    ${lookGrid(look,'matWidth',MAT_WIDTHS,3,'mat-style-'+look.matStyle,'mat-'+look.matte,'Mat width')}
+    ${lookGrid(look,'matte',MAT_NAMES,4,width,'mat-done','Mat colour',id=>id==='none'?'':`<span class="swatch" style="background:${MATTES[id]}"></span>`)}</div>`;
+}
+function refreshMountPreviews(photo,look){
+  const preview=dialog.querySelector('.global-look-preview');
+  if(preview){
+    const image=preview.querySelector('img');
+    const draw=()=>{if(image.isConnected)displayMount(preview,{...look,fit:artLook(photo).fit},image,true);};
+    if(image.naturalWidth)draw();else image.onload=draw;
+  }
+  for(const el of dialog.querySelectorAll('.frame-option')){
+    displayMount(el,{frame:el.dataset.frame},null,true);
+  }
+}
+
 function matDialog(focus='') {
   const global=globalLookDraft!==null;
   const outsidePlayer=state.view!=='player'&&!global;
   const photo=currentPhoto()||state.photos.find(p=>p.id==='demo-16568')||state.photos[0];
   const look=global?globalLookDraft:artLook(photo);
-  const mats = Object.keys(MATTES);
+  const showPreview=global||lookSection==='frame'||lookSection==='mat';
   const selected=lookSection==='frame'?'frame-'+look.frame:lookSection==='mat'?'mat-style-'+look.matStyle:lookSection==='picture'?'tune-brightness':lookSection==='slideshow'?'slide-interval-'+state.settings.interval:'fit-'+look.fit;
   let content;
   if(lookSection==='frame'){
-    const frames=Object.keys(FRAMES);
-    content=`<div class="frame-options" role="group" aria-label="Frame style">${frames.map((id,index)=>`<button type="button" class="frame-option" data-action="set-frame" data-frame="${id}" data-focus="frame-${id}" data-nav-left="frame-${frames[index%3?index-1:index]}" data-nav-right="frame-${frames[index%3<2?Math.min(index+1,frames.length-1):index]}" data-nav-up="${index<3?'look-tab-frame':'frame-'+frames[index-3]}" data-nav-down="${index<3?'frame-'+frames[index+3]:'mat-done'}" aria-pressed="${id===look.frame}"><span class="mini-frame picture-frame" data-frame="${id}" style="--matte:${MATTES.paper};--fit:cover;--brightness:1"><span class="mat-surface"><span class="art-window"><img src="${safeText(photoUrl(photo,true))}" alt=""></span></span>${['top','right','bottom','left'].map(side=>`<i class="frame-rail ${side}" aria-hidden="true"></i>`).join('')}</span><span class="frame-label">${FRAMES[id]}<span class="choice-check" aria-hidden="true">✓</span></span></button>`).join('')}</div>`;
+    content=frameGrid(photo,look);
   }else if(lookSection==='mat'){
-    content=`<div class="mat-style-row" role="group" aria-label="Mat finish"><span class="mat-style-label">Paper edge</span>${Object.entries(MAT_STYLES).map(([id,label],index)=>`<button type="button" class="mat-style-option" data-action="set-mat-style" data-mat-style="${id}" data-focus="mat-style-${id}" data-nav-left="mat-style-${Object.keys(MAT_STYLES)[Math.max(0,index-1)]}" data-nav-right="mat-style-${Object.keys(MAT_STYLES)[Math.min(Object.keys(MAT_STYLES).length-1,index+1)]}" data-nav-up="look-tab-mat" data-nav-down="mat-${look.matte}" aria-pressed="${id===look.matStyle}"><span class="mat-finish-preview mat-surface" data-mat-style="${id}" style="--matte:${MATTES[look.matte]}"><span class="art-window"><img src="${safeText(photoUrl(photo,true))}" alt=""></span></span><span>${label}</span><span class="choice-check" aria-hidden="true">✓</span></button>`).join('')}</div><div class="mat-options" role="group" aria-label="Mat colour">${Object.entries(MATTES).map(([id,colour],index)=>`<button type="button" class="mat-option" data-action="set-mat" data-matte="${id}" data-focus="mat-${id}" data-nav-left="mat-${mats[index%3?index-1:index]}" data-nav-right="mat-${mats[index%3<2?index+1:index]}" data-nav-up="${index<3?'mat-style-'+look.matStyle:'mat-'+mats[index-3]}" data-nav-down="${index<6?'mat-'+mats[index+3]:'mat-done'}" aria-pressed="${id===look.matte}"><span class="swatch" style="background:${colour}"></span>${MAT_NAMES[id]}<span class="mat-check" aria-hidden="true">✓</span></button>`).join('')}</div>`;
+    content=matGrid(look);
   }else if(lookSection==='picture'){
     const controls=pictureControls('look-tab-picture','mat-done');
     content=outsidePlayer?`<div class="picture-adjustment-layout">${globalAppearancePreview(photo,look)}${controls}</div>`:controls;
@@ -741,9 +774,10 @@ function matDialog(focus='') {
   }else{
     content=`<div class="fit-options" role="group" aria-label="Image fit">${[['cover','Fill space','Fills the space; crops the edges.'],['contain','Fit image','Keeps the whole image visible.']].map(([fit,label,description])=>`<button type="button" class="fit-option" data-action="set-fit" data-fit="${fit}" data-focus="fit-${fit}" data-nav-left="fit-cover" data-nav-right="fit-contain" data-nav-up="look-tab-fit" data-nav-down="mat-done" aria-pressed="${fit===look.fit}"><span class="fit-preview"><img src="${safeText(photoUrl(photo,true))}" alt="" style="object-fit:${fit}"></span><span class="fit-label">${label}<span class="fit-check" aria-hidden="true">✓</span></span><span class="fit-description">${description}</span></button>`).join('')}</div>`;
   }
-  showDialog(`${dialogHead(global?'Frame & mat for all artwork':'Artwork display')}<p>${global?'Choose one frame, mat colour and paper edge for every image. Each image keeps its fit.':lookSection==='picture'?'Picture adjustments apply to all artwork.':lookSection==='slideshow'?'The timer controls automatic changes. Pan & zoom also works when browsing manually.':'Frame, mat and fit are saved for this artwork.'}</p><div class="appearance-tabs" role="tablist" aria-label="Artwork appearance">${(global?[['frame','Frame'],['mat','Mat']]:outsidePlayer?[['picture','Brightness & contrast'],['slideshow','Slideshow']]:[['frame','Frame'],['mat','Mat'],['fit','Fit'],['picture','Brightness & contrast'],['slideshow','Slideshow']]).map(([id,label])=>`<button type="button" role="tab" id="look-tab-${id}" data-action="look-tab" data-look-tab="${id}" data-focus="look-tab-${id}" data-nav-up="close-dialog" data-nav-down="${id===lookSection?selected:'look-tab-'+lookSection}" aria-selected="${id===lookSection}" aria-controls="appearance-panel" tabindex="${id===lookSection?'0':'-1'}">${label}</button>`).join('')}</div>${global?'<div class="global-look-layout">'+globalAppearancePreview(photo,look):''}<div id="appearance-panel" class="appearance-panel" role="tabpanel" aria-labelledby="look-tab-${lookSection}">${content}</div>${global?'</div>':''}<div class="dialog-actions mat-actions"><span class="remote-hint">← → Adjust / switch tabs · ↑ ↓ Browse · Back closes</span>${lookSection==='slideshow'?button('dialog-toggle-play',state.playing?'Pause slideshow':'Start slideshow','','','slide-play','data-nav-up="slide-duration-'+state.settings.transitionDuration+'" data-nav-right="mat-done"'):''}${global?button('close-dialog','Cancel','','','global-cancel','data-nav-right="mat-done" data-nav-up="'+selected+'"'):''}<button type="button" class="button primary" data-action="${global?'apply-global-look':'close-dialog'}" data-focus="mat-done" data-nav-up="${selected}" ${global?'data-nav-left="global-cancel"':''}>${global?'Apply to all artwork':'Done'}</button></div>`,focus||selected,()=>{
+  showDialog(`${dialogHead(global?'Frame & mat for all artwork':'Artwork display')}<p>${lookSection==='mat'?(look.matte==='none'?'Choose a colour to show the mat. Your width and finish are saved.':'Choose a finish, mat width and colour.'):global?'Choose a frame and mat for all artwork. Each image keeps its fit.':lookSection==='picture'?'Picture adjustments apply to all artwork.':lookSection==='slideshow'?'The timer controls automatic changes. Pan & zoom also works when browsing manually.':'Frame, mat and fit are saved for this artwork.'}</p><div class="appearance-tabs" role="tablist" aria-label="Artwork appearance">${(global?[['frame','Frame'],['mat','Mat']]:outsidePlayer?[['picture','Brightness & contrast'],['slideshow','Slideshow']]:[['frame','Frame'],['mat','Mat'],['fit','Fit'],['picture','Brightness & contrast'],['slideshow','Slideshow']]).map(([id,label])=>`<button type="button" role="tab" id="look-tab-${id}" data-action="look-tab" data-look-tab="${id}" data-focus="look-tab-${id}" data-nav-up="close-dialog" data-nav-down="${id===lookSection?selected:'look-tab-'+lookSection}" aria-selected="${id===lookSection}" aria-controls="appearance-panel" tabindex="${id===lookSection?'0':'-1'}">${label}</button>`).join('')}</div>${showPreview?'<div class="global-look-layout">'+globalAppearancePreview(photo,look):''}<div id="appearance-panel" class="appearance-panel" role="tabpanel" aria-labelledby="look-tab-${lookSection}">${content}</div>${showPreview?'</div>':''}<div class="dialog-actions mat-actions"><span class="remote-hint">← → Adjust / switch tabs · ↑ ↓ Browse · Back closes</span>${lookSection==='slideshow'?button('dialog-toggle-play',state.playing?'Pause slideshow':'Start slideshow','','','slide-play','data-nav-up="slide-duration-'+state.settings.transitionDuration+'" data-nav-right="mat-done"'):''}${global?button('close-dialog','Cancel','','','global-cancel','data-nav-right="mat-done" data-nav-up="'+selected+'"'):''}<button type="button" class="button primary" data-action="${global?'apply-global-look':'close-dialog'}" data-focus="mat-done" data-nav-up="${selected}" ${global?'data-nav-left="global-cancel"':''}>${global?'Apply to all artwork':'Done'}</button></div>`,focus||selected,()=>{
     dialog.classList.add('art-options');
     if(global)dialog.classList.add('global-art-options');
+    refreshMountPreviews(photo,look);
     if(lookSection==='slideshow')dialog.classList.add('slideshow-options');
     dialog.querySelector('[data-focus="close-dialog"]').dataset.navDown='look-tab-'+lookSection;
     const done=dialog.querySelector('[data-focus="mat-done"]');
@@ -790,29 +824,16 @@ async function updatePreference(key,value) {
   scheduleSlide();
 }
 
-async function updateLook(key, value) {
+async function updateLook(key,value) {
+  const focus=lookChoice[key]+'-'+value;
   if(globalLookDraft){
     globalLookDraft=normaliseLook({...globalLookDraft,[key]:value});
-    const focus=key==='matte'?'mat-'+value:key==='matStyle'?'mat-style-'+value:'frame-'+value;
     matDialog(focus);return;
   }
-  state.looks[state.current] = { ...artLook(currentPhoto()), [key]: value };
-  await setSetting('looks', state.looks);
+  state.looks[state.current]={...artLook(currentPhoto()),[key]:value};
   render();
-  if (dialog.open) {
-    const attribute=key==='matStyle'?'mat-style':key;
-    for (const el of dialog.querySelectorAll(`button[data-${attribute}]`)) el.setAttribute('aria-pressed', String(el.getAttribute('data-'+attribute) === value));
-    const done=dialog.querySelector('[data-focus="mat-done"]');
-    const look=artLook(currentPhoto());
-    if(done)done.dataset.navUp=lookSection==='frame'?'frame-'+look.frame:lookSection==='mat'?'mat-'+look.matte:'fit-'+look.fit;
-    const tab=dialog.querySelector(`[data-look-tab="${lookSection}"]`);
-    if(tab)tab.dataset.navDown=lookSection==='mat'?'mat-style-'+look.matStyle:done?.dataset.navUp;
-    if(lookSection==='mat'){
-      for(const el of dialog.querySelectorAll('.mat-style-option'))el.dataset.navDown='mat-'+look.matte;
-      for(const id of Object.keys(MATTES).slice(0,3))dialog.querySelector('[data-focus="mat-'+id+'"]').dataset.navUp='mat-style-'+look.matStyle;
-      for(const el of dialog.querySelectorAll('.mat-finish-preview'))el.style.setProperty('--matte',MATTES[look.matte]);
-    }
-  }
+  if(dialog.open)matDialog(focus);
+  await setSetting('looks',state.looks);
 }
 
 async function requestJson(origin, path, options = {}) {
@@ -973,6 +994,7 @@ async function handleAction(name, el) {
     case 'native-art-confirm': await showNativeArtwork();break;
     case 'look-tab': lookSection=el.dataset.lookTab;matDialog(el.getAttribute('role')==='tab'?'look-tab-'+lookSection:'');break;
     case 'set-mat': await updateLook('matte',el.dataset.matte); break;
+    case 'set-mat-width': await updateLook('matWidth',el.dataset.matWidth); break;
     case 'set-mat-style': await updateLook('matStyle',el.dataset.matStyle); break;
     case 'set-fit': await updateLook('fit',el.dataset.fit); break;
     case 'set-frame': await updateLook('frame',el.dataset.frame); break;
