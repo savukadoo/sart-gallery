@@ -65,6 +65,6 @@ The current repository checker scans working-tree content and checks indexed pat
 
 Preserve software notices, artwork provenance and the distinction between public certificates and private keys. A privacy pass does not establish third-party redistribution permission. Read the current `NOTICE` and prerequisite policy rather than assuming a certificate is AGPL/MIT because a helper is.
 
-After a push, verify the remote SHA and wait for the relevant CI/CodeQL jobs. Passing CodeQL execution does not mean every code-scanning alert has been assessed. CI is not a Samsung store certification or hardware-acceptance result.
+After a push, verify the remote SHA and wait for the relevant CI jobs. Check the weekly dependency audit separately. CI is not a Samsung store certification or hardware-acceptance result.
 
 The skill's instructions, references, metadata and examples must remain free of personal/device information. Resolve links, validate the skill structure with the skill-authoring tools available in the maintenance environment, and forward-test substantial changes on a realistic read-only task. Keep evaluation artifacts private and outside source exports. Report actual checks and remaining limits concisely.

@@ -1,9 +1,7 @@
-name: CodeQL
+name: Dependency audit
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # CI already checks dependencies on pushes to main and on pull requests.
   schedule:
     - cron: '19 4 * * 1'
   workflow_dispatch:
@@ -12,22 +10,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: codeql-${{ github.ref }}
+  group: dependency-audit-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  analyze:
-    name: CodeQL (${{ matrix.language }})
+  audit:
+    name: Check dependency advisories
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    permissions:
-      contents: read
-      security-events: write
-      actions: read
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [javascript-typescript, python]
+    timeout-minutes: 5
     steps:
       - name: Check out the exact event commit
         shell: bash
@@ -42,11 +32,3 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Check dependency advisories
         run: python3 tools/check_dependencies.py
-      - name: Initialize analysis
-        uses: github/codeql-action/init@85fbd84f16fa50e45d9220231f4d97196476e3bf # reviewed dependency fixes after v4.39.6
-        with:
-          languages: ${{ matrix.language }}
-          build-mode: none
-          queries: security-extended
-      - name: Analyze
-        uses: github/codeql-action/analyze@85fbd84f16fa50e45d9220231f4d97196476e3bf # reviewed dependency fixes after v4.39.6

@@ -14,7 +14,9 @@ npm ci --ignore-scripts
 .venv/bin/python tools/check_dependencies.py
 ```
 
-The dependency check sends public package names and versions to OSV. It checks the root npm/Python locks and the production dependency lockfile of each remote Action pinned in the workflows. Missing, malformed or unsuccessful responses fail the check. It needs network access; an unavailable database must not be recorded as a clean audit. CI runs it on pushes and pull requests, and the weekly CodeQL workflow runs it as well.
+The dependency check sends the public package names and versions in `package-lock.json` and `requirements.lock` to OSV. It fails if OSV reports a known vulnerability or if the service returns an incomplete or invalid response. The check needs network access.
+
+CI runs the check on pull requests and pushes to `main`. The [Dependency audit](../.github/workflows/dependency-audit.yml) also runs every Monday at 04:19 UTC. You can run it manually from the Actions tab.
 
 When updating a package, retain the complete upstream licence text, update NOTICE and the relevant records in `LICENSES/provenance.json`, and run the full regression checks. Update both Python requirements files together. Verify the installed wheel's embedded OpenSSL version after a cryptography update; parent-package advisory databases may not reflect vulnerabilities in an embedded library.
 
@@ -31,7 +33,7 @@ To update the pins:
 3. Review the pinned archives' layout and verify safe extraction. Keep the Ubuntu version and architecture aligned with the workflows.
 4. Update `tools/ci-runtimes.json` and `.nvmrc` as applicable. Run the installer tests, the established app checks and the Linux CI jobs before publishing a release.
 
-The CodeQL Action remains pinned to an official upstream commit with the dependency fixes following 4.39.6. Moving it requires reviewing the upstream changes and auditing its production lockfile, not just checking its release number. An override in SART's package.json cannot alter code bundled inside a remote Action.
+If you add a remote Action, pin it to a full commit hash and review its upstream changes. The dependency check reads the Action's `package-lock.json` at that commit and checks its production dependencies. An override in SART's `package.json` cannot change code bundled inside an Action.
 
 ## Shipped libraries and acceptance
 

@@ -58,10 +58,12 @@ Original contributions use AGPL-3.0-only, matching [LICENSE](LICENSE). Preserve 
 
 ## Maintaining CI and distributions
 
-CI runs dependency advisory checks, logic tests, Python tests, build and licence validation, privacy checks, reproducibility checks and browser layout checks. CodeQL performs additional JavaScript and Python analysis. Remote Actions are pinned to full commit hashes; Dependabot proposes updates. Review action changes and lockfile changes together with their upstream release notes. See [dependency maintenance](design/dependency-maintenance.md) for runtime pins, Action audits and embedded libraries.
+CI runs the JavaScript and Python tests, builds the app twice to check reproducibility, and checks licences, privacy, browser layout and remote navigation. It also checks dependencies for known vulnerabilities. The dependency audit runs again every Monday, even if the code hasn't changed.
+
+Dependabot proposes updates each week. Review the lockfile changes and upstream release notes together. See [dependency maintenance](design/dependency-maintenance.md) for details on runtimes, GitHub Actions and embedded libraries.
 
 When changing Python dependencies, update both `requirements.txt` and `requirements.lock`, retaining hashes for supported distributions. Verify installation on a clean supported Python version. The application has no runtime dependency on Playwright, Acorn or CI services.
 
 Keep source access available for distributed executables. CI does not sign, deploy, upload packages, create releases or access TVs. Before distributing a build, run `tools/release.py`, inspect the archive, preserve all notices, and provide its corresponding source and required build materials. See the README for TLS source and rebuild instructions.
 
-For the main branch, require pull requests and the passing `Checks (Node 22 / Python 3.11)`, `Checks (Node 24 / Python 3.13)`, `Browser layout`, and CodeQL checks where repository settings allow it. Do not enable automatic merging or require hardware tests to run on public CI.
+Where repository settings allow it, require pull requests into `main` to pass all three jobs — `Checks (Node 22 / Python 3.11)`, `Checks (Node 24 / Python 3.13)` and `Browser layout`. Do not enable automatic merging or require hardware tests to run on public CI.

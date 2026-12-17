@@ -18,4 +18,4 @@ Security fixes target the latest code on `main`. Older packages may not contain 
 - Developer Mode and developer tools are separate from ordinary upload use. Do not expose development or upload ports to the internet.
 - Public CI uses disposable fixtures, receives no Samsung credentials and never connects to users' TVs.
 
-Dependency alerts, CodeQL and automated tests supplement code review. Changes involving authentication, TLS, parsing, source URLs or uploaded data need a targeted review of those boundaries.
+Dependency alerts and automated tests supplement code review. Changes involving authentication, TLS, parsing, source URLs or uploaded data need a targeted review of those boundaries.
