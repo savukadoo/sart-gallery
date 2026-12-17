@@ -4,9 +4,16 @@ export function nativeArtIds(ids,limit=50){
  return [...ids];
 }
 export function nativePersonalArt(records){return records.filter(p=>p.category_id==='MY-C0002'&&typeof p.content_id==='string'&&/^MY_[A-Za-z0-9_-]{1,100}$/.test(p.content_id));}
-export function nativeExportMatch(exports,photoId,hash,appearanceKey=''){
+export function nativeExportMatch(exports,photoId,hash,appearanceKey='',{sourceHash,liveIds}={}){
  const values=exports&&typeof exports==='object'&&!Array.isArray(exports)?exports:{};
- return [values[photoId],...Object.values(values)].find(p=>p&&p.sha256===hash&&(p.appearanceKey||'')===appearanceKey&&typeof p.contentId==='string'&&/^MY_[A-Za-z0-9_-]{1,100}$/.test(p.contentId))||null;
+ return [values[photoId],...Object.values(values)].find(p=>{
+  if(!p||(p.appearanceKey||'')!==appearanceKey||typeof p.contentId!=='string'||!/^MY_[A-Za-z0-9_-]{1,100}$/.test(p.contentId))return false;
+  if(liveIds&&!liveIds.has(p.contentId))return false;
+  // The TV can encode an unchanged 4K canvas differently between sessions.
+  // The appearance key includes the renderer revision, dimensions and look.
+  if(appearanceKey&&sourceHash&&p.sourceSha256)return /^[a-f0-9]{64}$/.test(sourceHash)&&p.sourceSha256===sourceHash;
+  return p.sha256===hash;
+ })||null;
 }
 export function nativeExportRemember(stored,photoId,entry){
  nativeArtIds([entry?.contentId]);

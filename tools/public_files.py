@@ -7,7 +7,7 @@ PRIVATE_TOOLS={'tools/render_engineering_handover.py','tools/render_publication_
 TOP_LEVEL=('README.md','CONTRIBUTING.md','SECURITY.md','SUPPORT.md',
            'LICENSE','NOTICE','ARTWORK-RIGHTS.md','package.json',
            'package-lock.json','requirements.txt','requirements.lock',
-           'Start SART Gallery.command','.gitignore','.gitattributes')
+           'Start SART Gallery.command','.gitignore','.gitattributes','.nvmrc')
 
 def public_files(root=ROOT):
     root=Path(root)

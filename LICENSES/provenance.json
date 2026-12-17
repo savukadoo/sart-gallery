@@ -27,9 +27,9 @@
     },
     {
       "file": "Acorn-MIT.txt",
-      "component": "Acorn 8.19.0",
+      "component": "Acorn 8.19.2",
       "license": "MIT",
-      "source": "https://github.com/acornjs/acorn/tree/8.19.0",
+      "source": "https://github.com/acornjs/acorn/tree/8.19.2",
       "sha256": "76a876cf886ff9be2a8b5e2e86514fed06223c8c9f0c1e9ee9606e93841e00b7"
     },
     {
@@ -41,23 +41,23 @@
     },
     {
       "file": "Cryptography-LICENSE.txt",
-      "component": "cryptography 50.0.2",
+      "component": "cryptography 51.0.1",
       "license": "Apache-2.0 OR BSD-3-Clause",
-      "source": "https://pypi.org/project/cryptography/50.0.2/",
+      "source": "https://pypi.org/project/cryptography/51.0.1/",
       "sha256": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb"
     },
     {
       "file": "Cryptography-Apache-2.0.txt",
-      "component": "cryptography 50.0.2",
+      "component": "cryptography 51.0.1",
       "license": "Apache-2.0 OR BSD-3-Clause",
-      "source": "https://pypi.org/project/cryptography/50.0.2/",
+      "source": "https://pypi.org/project/cryptography/51.0.1/",
       "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe"
     },
     {
       "file": "Cryptography-BSD-3-Clause.txt",
-      "component": "cryptography 50.0.2",
+      "component": "cryptography 51.0.1",
       "license": "Apache-2.0 OR BSD-3-Clause",
-      "source": "https://pypi.org/project/cryptography/50.0.2/",
+      "source": "https://pypi.org/project/cryptography/51.0.1/",
       "sha256": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb"
     },
     {

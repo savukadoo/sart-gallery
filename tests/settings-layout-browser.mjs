@@ -7,6 +7,7 @@ const require=createRequire(import.meta.url),{chromium}=require(process.env.SART
 const out=process.env.SART_QA_OUTPUT||'.local/qa/settings-layout-0.20.4';await fs.mkdir(out,{recursive:true});
 const fixture=process.env.SART_TEST_URL?null:JSON.parse(await fs.readFile(out+'/browser-fixture.json','utf8'));
 const base=process.env.SART_TEST_URL||'http://127.0.0.1:'+fixture.port;
+const version=JSON.parse(await fs.readFile('package.json','utf8')).version;
 const browser=await chromium.launch({headless:true,...(process.env.SART_CHROME?{executablePath:process.env.SART_CHROME}:{})}),checks=[],errors=[];let failure='';
 const check=(name,value)=>{assert.ok(value,name);checks.push(name);console.log(name)};
 try{
@@ -17,7 +18,8 @@ try{
   await p.goto(base+'/preview/');await p.locator('.collection-card').first().waitFor();
   await p.evaluate(async extras=>{const blob=await(await fetch('assets/16568-thumb.jpg')).blob();await new Promise((resolve,reject)=>{const q=indexedDB.open('sart-gallery',1);q.onsuccess=()=>{const d=q.result,t=d.transaction(['photos','settings'],'readwrite');for(let i=0;i<3;i++)t.objectStore('photos').put({id:'qa-layout-'+i,title:'Layout fixture '+i,blob,thumbnailBlob:blob,width:800,height:600,source:'mobile',collectionId:'my-photos'});if(extras)t.objectStore('settings').put(['demo-16568'],'hiddenArtworkV1');t.oncomplete=()=>{d.close();resolve()};t.onerror=()=>reject(t.error)}})},extras);
   await p.reload();await p.locator('.collection-card').first().waitFor();await p.locator('[data-tab=settings]').click();await p.locator('.settings-side').waitFor();
-  const state=await p.evaluate(()=>{const b=e=>{const r=e.getBoundingClientRect();return{top:r.top,bottom:r.bottom,left:r.left,right:r.right}};const panel=document.querySelector('.library-panel');return{panel:b(panel),children:[...panel.children].map(b),overflow:panel.scrollHeight-panel.clientHeight,viewport:[innerWidth,innerHeight],cards:[...document.querySelectorAll('.settings-side>.settings-panel')].map(b)}});
+  const state=await p.evaluate(version=>{const b=e=>{const r=e.getBoundingClientRect();return{top:r.top,bottom:r.bottom,left:r.left,right:r.right}};const panel=document.querySelector('.library-panel');return{panel:b(panel),children:[...panel.children].map(b),overflow:panel.scrollHeight-panel.clientHeight,viewport:[innerWidth,innerHeight],cards:[...document.querySelectorAll('.settings-side>.settings-panel')].map(b),versionMatches:document.querySelector('.settings-side').textContent.includes('Version '+version)}},version);
+  check(tag+': displayed version matches the package',state.versionMatches);
   check(tag+': side cards remain inside the viewport and do not overlap',state.cards.every((r,i,a)=>r.top>=0&&r.bottom<=viewport.height&&(!i||r.top>=a[i-1].bottom)));
   if(!extras)check(tag+': the complete library and conditional native section fit without clipping',state.overflow<=1&&state.children.every(r=>r.top>=state.panel.top&&r.bottom<=state.panel.bottom));
   check(tag+': native action matches detected capability',(await p.locator('[data-focus=native-manager-open]').count())===(native?1:0));

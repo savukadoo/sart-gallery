@@ -603,9 +603,11 @@ async function prepareNativeArtwork(){
     const sourceHash=await mobileHash(bytes);if(!active())return;
     let appearanceKey='';
     if(state.nativeArtIncludeLook){const rendered=await renderNativeLook(bytes,artLook(photo),{active});if(!active())return;bytes=new Uint8Array(await rendered.blob.arrayBuffer());appearanceKey=rendered.appearanceKey;previewUrl=URL.createObjectURL(rendered.blob);}
-    const hash=await mobileHash(bytes),exports=await getSetting('nativeArtExportsV1');if(!active())return;
-    const cached=nativeExportMatch(exports,photo.id,hash,appearanceKey),library=await nativeArt.library();if(!active())return;
-    nativeArtPrepared={bytes,hash,sourceHash,appearanceKey,previewUrl,contentId:cached&&library.items.some(p=>p.content_id===cached.contentId)?cached.contentId:null};previewUrl='';nativeArtPhase='confirm';renderNativeArtDialog();
+    const hash=appearanceKey?await mobileHash(bytes):sourceHash,exports=await getSetting('nativeArtExportsV1');if(!active())return;
+    const library=await nativeArt.library();if(!active())return;
+    const liveIds=new Set(library.items.map(p=>p.content_id));
+    const cached=nativeExportMatch(exports,photo.id,hash,appearanceKey,{sourceHash,liveIds});
+    nativeArtPrepared={bytes,hash,sourceHash,appearanceKey,previewUrl,contentId:cached?.contentId||null};previewUrl='';nativeArtPhase='confirm';renderNativeArtDialog();
   }catch(error){if(active()){nativeArtPhase='error';nativeArtError=error.message;renderNativeArtDialog();}}
   finally{if(previewUrl)URL.revokeObjectURL(previewUrl);}
 }

@@ -2,10 +2,18 @@
 
 SART's optional native integration is separate from its normal artwork player. It is offered only on supported Frame models when the required native services are available. It does not turn other TVs into a Frame or replace Samsung firmware.
 
+SART has been tested with Samsung Art API 4.3 and 6.0. The version is diagnostic information. A new version can work without an app update if Samsung keeps the same behaviour.
+
+At startup, SART checks for a valid version reply, Art Mode status, a readable My Photos list and the current artwork. An empty personal library is valid. If several services answer, only a host that passes these read checks can receive artwork commands. SART also checks that its encrypted transfer worker can start. Previews are downloaded on demand. Each transfer still verifies the TV address, encryption and certificate.
+
+If Samsung changes a required response or transfer protocol, the affected feature can still need an update. When testing new firmware, check discovery, previews, duplicate handling, upload, selection and visible handoff separately. Use a temporary test image for write and removal checks.
+
+Samsung can allow previews while blocking uploads with permission error `-2`. Open Samsung Art on the TV to review any pending terms. Return to SART to retry. SART never accepts terms or repeats a refused upload automatically.
+
 ## Data flow
 
 1. Detect and verify the native Art service host; bind requests to that connection.
-2. Export an original or optional SART-styled image, reusing a verified existing native copy when bytes and appearance match.
+2. Check that the saved copy still exists in My Photos. Match originals by file hash and styled copies by source hash and the versioned appearance settings. Older records without a source hash require an exact exported file match.
 3. Transfer through the pinned TLS client and verify the saved native image identifier.
 4. For a styled copy, confirm Samsung's extra mat is disabled before selecting it.
 5. Verify selection and request native Art Mode; require acknowledgement/readback before reporting success.

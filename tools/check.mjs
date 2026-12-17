@@ -12,7 +12,14 @@ const config=fs.readFileSync(path.join(widget,'config.xml'),'utf8');
 if(!config.includes('SartGal001.Gallery'))throw new Error('Unexpected app ID');
 if(!fs.readFileSync(path.join(widget,'index.html'),'utf8').includes('bundle.js'))throw new Error('Bundle is not loaded');
 for(const file of ['index.html','security-policy.js','bundle.js','styles.css','icon.png','runtime-config.js','LICENSE','NOTICE','ARTWORK-RIGHTS.md','LICENSES/provenance.json'])if(!fs.existsSync(path.join(widget,file)))throw new Error('Missing '+file);
-if(JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).license!=='AGPL-3.0-only')throw new Error('Unexpected project licence');
+const project=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
+if(project.license!=='AGPL-3.0-only')throw new Error('Unexpected project licence');
+for(const file of ['app/runtime-config.js','dist/widget/runtime-config.js']){
+  const ast=parse(fs.readFileSync(path.join(root,file),'utf8'),{ecmaVersion:2020,sourceType:'script'});
+  const properties=ast.body[0]?.expression?.right?.properties||[];
+  const version=properties.find(p=>(p.key.name||p.key.value)==='version')?.value?.value;
+  if(version!==project.version)throw new Error('Runtime version must match package.json: '+file);
+}
 const notices=JSON.parse(fs.readFileSync(path.join(widget,'LICENSES/provenance.json'),'utf8'));
 for(const notice of notices.files){
   const bytes=fs.readFileSync(path.join(widget,'LICENSES',notice.file));

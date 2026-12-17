@@ -1,6 +1,6 @@
 {
   "name": "sart-gallery",
-  "version": "0.20.6",
+  "version": "0.20.10",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "build": "python3 tools/package_app.py"
   },
   "devDependencies": {
-    "acorn": "^8.19.0",
-    "playwright": "1.65.1"
+    "acorn": "8.19.2",
+    "playwright": "1.66.0"
   },
   "repository": {
     "type": "git",

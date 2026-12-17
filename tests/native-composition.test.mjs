@@ -25,6 +25,20 @@ test('native export index preserves original and styled copies and rejects cross
  const remembered=nativeExportRemember(styled,'photo',{contentId:'MY_STYLED',sha256:b,appearanceKey:key});assert.equal(Object.keys(remembered).length,3);
  assert.throws(()=>nativeExportRemember(styled,'photo',{contentId:'STORE_1',sha256:b,appearanceKey:key}));
 });
+test('styled reuse survives JPEG variation and skips deleted Samsung copies',()=>{
+ const sourceHash='a'.repeat(64),first='b'.repeat(64),second='c'.repeat(64),key=nativeLookKey({frame:'walnut'});
+ const saved={sha256:first,appearanceKey:key,sourceSha256:sourceHash};
+ const entries={old:{...saved,contentId:'MY_GONE'},saved:{...saved,contentId:'MY_LIVE'}};
+ const options={sourceHash,liveIds:new Set(['MY_LIVE'])};
+ assert.equal(nativeExportMatch(entries,'old',second,key,options)?.contentId,'MY_LIVE');
+ assert.equal(nativeExportMatch(entries,'old',second,key,{...options,liveIds:new Set()}),null);
+ assert.equal(nativeExportMatch(entries,'old',first,key,{...options,sourceHash:second}),null);
+ assert.equal(nativeExportMatch(entries,'old',second,nativeLookKey({frame:'white'}),options),null);
+ assert.equal(nativeExportMatch(entries,'old',second,'',options),null);
+ const legacy={old:{sha256:first,appearanceKey:key,contentId:'MY_LIVE'}};
+ assert.equal(nativeExportMatch(legacy,'old',second,key,options),null);
+ assert.equal(nativeExportMatch(legacy,'old',first,key,options)?.contentId,'MY_LIVE');
+});
 function matArt({refuse=false,pending=false,none=false,lag=0}={}){
  const art=new NativeArt({}),calls=[];let updated=none,selected='MY_OTHER',resolve,reads=0;
  art.client={async request(name,fields){calls.push({name,fields});if(name==='get_content_list'){if(pending)return new Promise(r=>resolve=r);const applied=updated&&reads++>=lag;return{content_list:[{content_id:'MY_STYLED',category_id:'MY-C0002',matte_id:applied?'none':'shadowbox_black',portrait_matte_id:'none'}]};}if(name==='change_matte'&&!refuse)updated=true;if(name==='get_current_artwork')return{content_id:selected,matte_id:updated?'none':'shadowbox_black',portrait_matte_id:'none'};if(name==='select_image')selected=fields.content_id;return{};},close(){this.closed=true;}};

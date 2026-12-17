@@ -4,6 +4,21 @@ import {nativeArtIds,nativePersonalArt} from './native-art-library.mjs';
 
 export const NATIVE_ART_APP='org.tizen.art-app';
 export const NATIVE_ART_ENDPOINT='wss://127.0.0.1:8002/api/v2/channels/com.samsung.art-app?name=U0FSVCBHYWxsZXJ5';
+// A firmware update can change the version without changing the protocol.
+// Probe only read operations, never a write to test whether a host supports it.
+async function probeArtService(read,checkLibrary){
+ const {version}=await read('api_version');
+ if(typeof version!=='string'||!/^\d{1,5}(?:\.\d{1,5}){1,5}$/.test(version))throw new Error('Samsung did not return a valid Art API version.');
+ const {value:mode}=await read('get_artmode_status');
+ if(!['on','off','nav'].includes(mode))throw new Error('Samsung did not confirm its Art Mode status.');
+ if(checkLibrary){
+  const list=nativeArtList(await read('get_content_list',{category_id:'MY-C0002'}));
+  if(list.length!==nativePersonalArt(list).length)throw new Error('Samsung did not confirm the My Photos collection.');
+  const current=await read('get_current_artwork');
+  if(typeof current.content_id!=='string'||!current.content_id)throw new Error('Samsung did not identify the current artwork.');
+ }
+ return {apiVersion:version,mode};
+}
 export function nativeArtEligible(info){
  const d=info?.device;
  return d?.modelName==='QA55LS03BAWXXY'&&String(d.FrameTVSupport).toLowerCase()==='true';
@@ -21,7 +36,7 @@ export function nativeArtHost(data){
 }
 export function nativeArtList(data){
  const records=typeof data?.content_list==='string'?JSON.parse(data.content_list):data?.content_list;
- if(!Array.isArray(records)||records.length>2000||records.some(x=>typeof x.content_id!=='string'))throw new Error('Samsung did not return a valid artwork list.');
+ if(!Array.isArray(records)||records.length>2000||records.some(x=>typeof x?.content_id!=='string'||!x.content_id))throw new Error('Samsung did not return a valid artwork list.');
  return records;
 }
 export function nativeArtTarget(data,ip,requiresKey=true){
@@ -36,23 +51,27 @@ export function nativeArtTarget(data,ip,requiresKey=true){
 
 export class NativeArtClient{
  constructor(scope=globalThis){this.scope=scope;this.pending=new Map();this.socket=null;this.host='';this.upload=null;this.connectCancel=null;}
- connect(){
+ connect({checkLibrary=false}={}){
   return new Promise((resolve,reject)=>{
    let ready=false,settled=false,selecting=false,hosts=[];
-   const finish=error=>{if(settled)return;settled=true;clearTimeout(timer);this.connectCancel=null;if(error){this.close(error);reject(error);}else resolve(this);};
+   const finish=(error,info)=>{if(settled)return;settled=true;clearTimeout(timer);this.connectCancel=null;if(error){this.close(error);reject(error);}else resolve(info);};
    const timer=setTimeout(()=>finish(new Error('Samsung Art Mode did not answer. Open Art Mode once, then return to SART.')),8000);
    this.connectCancel=finish;
    const selectHost=async()=>{
     if(!ready||settled||selecting||!hosts.length)return;
-    if(hosts.length===1){this.host=hosts[0];finish();return;}
     selecting=true;
-    // Multiple internal Art clients can be active on one TV. Probe only API
-    // version, then keep one verified route for every subsequent operation.
-    const replies=await Promise.allSettled(hosts.map(host=>this.probeHost(host)));
+    // Verify the full read contract at discovery and whenever the route is
+    // ambiguous. Ordinary single-host operations already read their own data.
+    const candidates=hosts;
+    const timeout=candidates.length>1?1500:4000;
+    const replies=await Promise.allSettled(candidates.map(host=>probeArtService(
+     (request,fields)=>this.sendRequest(host,request,fields,timeout,mobileId(),true),
+     checkLibrary||candidates.length>1
+    )));
     if(settled||this.socket!==socket)return;
-    const selected=replies.find(r=>r.status==='fulfilled'&&r.value.data?.event==='api_version'&&/^4\.3\.\d+(?:\.\d+)*$/.test(r.value.data.version||''));
-    if(!selected){finish(new Error('Samsung Art Mode did not return a verified Art service. Open Art Mode and try again.'));return;}
-    this.host=selected.value.host;finish();
+    const index=replies.findIndex(r=>r.status==='fulfilled');
+    if(index<0){finish(replies.length===1?replies[0].reason:new Error('Samsung Art Mode did not return a verified Art service. Open Art Mode and try again.'));return;}
+    this.host=candidates[index];finish(null,replies[index].value);
    };
    let socket;try{socket=new this.scope.WebSocket(NATIVE_ART_ENDPOINT);this.socket=socket;}catch(error){finish(error);return;}
    socket.onmessage=event=>{
@@ -69,15 +88,6 @@ export class NativeArtClient{
    socket.onclose=()=>{const error=new Error('The Samsung Art connection closed.');finish(error);this.rejectPending(error);};
   });
  }
- probeHost(host){
-  const id=mobileId();
-  return new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>{this.pending.delete(id);reject(new Error('Art service did not answer its version check.'));},1500);
-   this.pending.set(id,{resolve:data=>resolve({host,data}),reject,timer,request:'api_version',probe:true});
-   try{this.socket.send(JSON.stringify({method:'ms.channel.emit',params:{event:'art_app_request',to:host,data:JSON.stringify({request:'api_version',id,request_id:id})}}));}
-   catch(error){clearTimeout(timer);this.pending.delete(id);reject(error);}
-  });
- }
  receive(data){
   if(!data||typeof data!=='object')return;
   const id=data.request_id||data.id;
@@ -87,21 +97,32 @@ export class NativeArtClient{
    if(entry){pendingId=entry[0];pending=entry[1];}
   }
   if(data.event==='error'){
-   const error=new Error('Samsung Art Mode declined the request'+(Number.isFinite(data.error_code)?' ('+data.error_code+')':'')+'.');
+   // Some Frame releases return the permission code as a JSON string.
+   const code=data.error_code;
+   const error=new Error(code===-2||code==='-2'
+    ? 'Samsung blocked this request. Open Samsung Art on the TV to review its terms, then return to SART and try again.'
+    : 'Samsung Art Mode declined the request'+(Number.isFinite(code)?' ('+code+')':'')+'.');
    if(pending){clearTimeout(pending.timer);this.pending.delete(id);pending.reject(error);}
    if(this.upload&&(!id||id===this.upload.id))this.finishUpload(error);
    return;
   }
-  if(pending?.probe&&data.event!=='api_version')return;
+  if(pending?.probe&&data.event!==pending.request)return;
   if(pending){clearTimeout(pending.timer);this.pending.delete(pendingId);pending.resolve(data);}
   if(data.event==='image_added'&&this.upload)this.finishUpload(null,data);
  }
  request(request,fields={},timeout=6000,id=mobileId()){
+  return this.sendRequest(this.host,request,fields,timeout,id,false);
+ }
+ sendRequest(host,request,fields,timeout,id,probe){
   return new Promise((resolve,reject)=>{
-   if(!this.socket||!this.host){reject(new Error('Samsung Art Mode is disconnected.'));return;}
+   if(!this.socket||!host){reject(new Error('Samsung Art Mode is disconnected.'));return;}
+   const permitted=probe
+    ? ['api_version','get_artmode_status','get_content_list','get_current_artwork'].includes(request)
+    : host===this.host;
+   if(!permitted){reject(new Error('Unverified Samsung Art service request.'));return;}
    const timer=setTimeout(()=>{this.pending.delete(id);reject(new Error('Samsung Art Mode did not confirm '+request+'.'));},timeout);
-   this.pending.set(id,{resolve,reject,timer,request,value:fields.value});
-   try{this.socket.send(JSON.stringify({method:'ms.channel.emit',params:{event:'art_app_request',to:this.host,data:JSON.stringify({...fields,request,id,request_id:id})}}));}
+   this.pending.set(id,{resolve,reject,timer,request,value:fields?.value,probe});
+   try{this.socket.send(JSON.stringify({method:'ms.channel.emit',params:{event:'art_app_request',to:host,data:JSON.stringify({...fields,request,id,request_id:id})}}));}
    catch(error){clearTimeout(timer);this.pending.delete(id);reject(error);}
   });
  }
@@ -127,10 +148,13 @@ export class NativeArt{
   finally{deadline.cancel();}
  }
  release(client){client?.close();if(this.client===client)this.client=null;}
- async open(expected=this.generation){
+ async open(expected=this.generation,checkLibrary=false){
   const identity=await this.identity();if(expected!==this.generation)throw new Error('Art Mode request cancelled.');if(!identity)throw new Error('Samsung Art Mode is unavailable on this TV.');
   const client=new NativeArtClient(this.scope);this.client=client;
-  try{await client.connect();const version=await client.request('api_version');if(!/^4\.3\./.test(version.version||''))throw new Error('This Samsung Art Mode version has not been verified.');const mode=await client.request('get_artmode_status');if(!['on','off','nav'].includes(mode.value))throw new Error('Samsung did not confirm its Art Mode status.');return {model:identity.modelName,ip:identity.ip,apiVersion:version.version,mode:mode.value};}
+  try{
+   const info=await client.connect({checkLibrary});
+   return {model:identity.modelName,ip:identity.ip,...info};
+  }
   catch(error){this.release(client);throw error;}
  }
  socketWorker(message,transfer=[]){
@@ -144,7 +168,7 @@ export class NativeArt{
   });
  }
  async detect(){
-  try{const info=await this.open();await this.socketWorker({type:'probe'});this.support={supported:true,...info};}
+  try{const info=await this.open(this.generation,true);await this.socketWorker({type:'probe'});this.support={supported:true,...info};}
   catch{this.support={supported:false};}
   finally{this.client?.close();this.client=null;}
   return this.support;

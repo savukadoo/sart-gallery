@@ -63,10 +63,10 @@ The retained vendor copies remain in public source for now and are not a
 fallback for a missing prerequisite. See README for setup and licence terms.
 Source: https://download.tizen.org/sdk/extensions/tizen-certificate-extension_2.0.75.zip
 
-Acorn 8.19.0 — MIT. See LICENSES/Acorn-MIT.txt.
+Acorn 8.19.2 — MIT. See LICENSES/Acorn-MIT.txt.
 Pillow 13.0.0 — MIT-CMU plus its bundled codec notices, all preserved
 verbatim in LICENSES/Pillow-LICENSE.txt.
-cryptography 50.0.2 — Apache-2.0 OR BSD-3-Clause; both texts and its
+cryptography 51.0.1 — Apache-2.0 OR BSD-3-Clause; both texts and its
 dual-licence notice are preserved in LICENSES/Cryptography-*.txt.
 cffi 2.1.1 — MIT-0. See LICENSES/CFFI-MIT-0.txt.
 pycparser 3.12 — BSD-3-Clause. See LICENSES/Pycparser-BSD-3-Clause.txt.
