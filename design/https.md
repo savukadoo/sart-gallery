@@ -1,20 +1,28 @@
-# TV-hosted HTTPS and certificate setup, 0.7.0
+# Photo uploads and HTTPS
+
+For setup commands, see [Set up photo uploads](install.md#set-up-photo-uploads). This page explains how the TV handles a connection and when to renew its certificate.
 
 The upload page, static assets, code/QR pairing and SDP exchange are served by the TV at `https://TV-IP:8768/`. Photos continue over a direct encrypted WebRTC data channel. The computer is needed for initial certificate issuance and later renewal, not for ordinary uploads. There is no cloud, STUN, TURN, runtime CDN or HTTP upload fallback. The temporary listener closes when the connection dialog closes, the app pauses or its ten-minute idle session expires.
 
-**Add photos** now opens one connection screen from the top-right button or Settings. It shows the connection QR, HTTPS address and six-digit code together. **Set up this device** opens a separate public-certificate download page at `http://TV-IP:8769/`. This HTTP listener exists only during setup/certificate details and exposes exactly the page, CSS, public root certificate and certificate-only Apple profile. It rejects POST and all upload/API routes. Returning to the connection screen, approval, closing, hiding the app or expiry closes it. The HTTPS connection has no plaintext fallback.
+**Add photos** opens one connection screen from the top-right button or Settings. It shows the connection QR, HTTPS address and six-digit code together. **Set up this device** opens a separate public-certificate download page at `http://TV-IP:8769/`. This HTTP listener exists only during setup/certificate details and exposes exactly the page, CSS, public root certificate and certificate-only Apple profile. It rejects POST and all upload/API routes. Returning to the connection screen, approval, closing, hiding the app or expiry closes it. The HTTPS connection has no plaintext fallback.
 
-HTTP bootstrap is not authenticated delivery. Users must compare the downloaded certificate fingerprint with **Certificate details** on the TV before trusting it. Safari may show its HTTP warning; no code bypasses browser warnings. Installation and SSL/TLS trust remain manual. A trusted public onboarding service remains a possible future alternative, not part of this local implementation.
+The setup page uses HTTP, so the browser cannot verify who sent the file. Compare the downloaded certificate’s SHA-256 fingerprint with **Certificate details** on the TV before trusting it. If you can’t verify the fingerprint, stop. Pairing and uploads require the separate HTTPS connection.
 
 ## Identity and manual trust
 
 `mobile-identity.mjs` generates a unique P-256 leaf key on the TV. It directly wraps PKCS#8 with AES-GCM using a non-extractable AES CryptoKey and a random 96-bit IV. IndexedDB stores that CryptoKey and the encrypted envelope; a persistence read/unwrap check must succeed. Only the public SPKI and an identity UUID leave the TV. The worker unwraps the leaf key into memory for Mbed TLS, clears temporary DER buffers, and destroys the TLS instance on close. This is app-origin WebCrypto protection; hardware-backed storage and Samsung security approval are not claimed.
 
-`tools/https_certificate.py` keeps the private per-TV authority under `.local/https/<UUID>/authority-private.key` on the Mac, mode 0600 inside a mode 0700 folder. It issues a 397-day server certificate with the TV IPv4 address in SAN, serverAuth EKU, CA=false and digitalSignature key usage. The ten-year root has path length zero and an IP name constraint for that TV address only. The public signed leaf and public root are provisioned back to the TV. The root key never enters the TV or widget/source archive. Keep the Mac's private `.local` folder backed up securely for renewals.
+`tools/https_certificate.py` keeps the private per-TV authority under `.local/https-v2/<UUID>/authority-private.key` on the development computer, mode 0600 inside a mode 0700 folder. It issues a 397-day server certificate with the TV IPv4 address in SAN, serverAuth EKU, CA=false and digitalSignature key usage. The ten-year root has path length zero and an IP name constraint for that TV address only. The public signed leaf and public root are provisioned back to the TV. The root key never enters the TV or widget/source archive. Keep a secure backup of the computer’s private `.local` folder for renewals.
 
-The user explicitly chose manual device trust. `dist/TV-certificate/` contains the public root `.cer`/`.pem`, a certificate-only iPhone/iPad `.mobileconfig`, its SHA-256 fingerprint and `setup.html`. No code changes operating-system trust or bypasses a browser warning. The profile contains no MDM, VPN, accounts or private keys. A phone or PC must trust the public root manually before using the QR/URL. iPhone profile installation alone is insufficient: enable SSL/TLS trust under Settings → General → About → Certificate Trust Settings, per [Apple](https://support.apple.com/en-au/102390). Mac trust is controlled in [Keychain Access](https://support.apple.com/en-au/guide/keychain-access/kyca11871/mac).
+The setup tool writes public files to `dist/TV-certificate/` or a model folder under `dist/TV-certificates/`. These include the public root `.cer`/`.pem`, a certificate-only iPhone/iPad `.mobileconfig`, its SHA-256 fingerprint and `setup.html`. No code changes operating-system trust or bypasses a browser warning. The profile contains no MDM, VPN, accounts or private keys. A phone or PC must trust the public root manually before using the QR/URL. After installing the iPhone profile, enable SSL/TLS trust under Settings → General → About → Certificate Trust Settings, per [Apple](https://support.apple.com/en-au/102390). Mac trust is controlled in [Keychain Access](https://support.apple.com/en-au/guide/keychain-access/kyca11871/mac).
 
-At expiry, an invalid TV clock, missing identity, changed IP, failed CryptoKey persistence or TLS load failure, startup fails closed with a setup/renewal message. It never generates an unrelated identity silently. Reserve the TV's address in the router if desired. An IP change requires a new constrained authority and repeating manual trust; use a new explicit `--directory` when issuing it. For normal renewal at the same IP, re-run public-key issuance/provisioning with the existing identity and authority. Uninstalling/resetting the TV app removes its private key and requires setup again.
+## Renewal and changes of address
+
+If uploads stop working, check the TV’s clock, its local IP address and the certificate expiry date. SART stops the connection if the identity is missing, the key cannot be read back or TLS cannot start.
+
+- **Same address.** Repeat the [computer setup](install.md#on-your-computer) with the existing identity and authority to renew the server certificate.
+- **Changed address.** The old authority is limited to the previous address. Restoring the original TV address on your router may be simpler. If you keep the new address, you need a new authority and must repeat manual trust. The low-level issuer `tools/https_certificate.py` accepts a separate `--directory` for this. The standard setup command does not migrate an existing authority.
+- **App reset or uninstall.** The TV loses its private key. Set up uploads again.
 
 ## TLS and bounds
 
@@ -34,7 +42,3 @@ Official archives, verified before extraction:
 Extract under `.local/tls-build/mbedtls` and `.local/tls-build/wasi`, then run `python3 tools/build_tls.py`. Config/adapter source is in `tools/tls/`. Archive locations can be supplied as flags. Four compiler jobs are used. The WASM imports only `sart.random`. Mbed TLS is used under Apache-2.0; its full license and provenance/hash are bundled. The resulting WASM is about 97 kB before package compression. Samsung's old Intel-only Emscripten binary is not needed on this ARM Mac; Samsung's socket engine backend remains the existing dedicated-worker transport.
 
 After normal signing/install, start `tools/tv_inspector.py`, run `tools/tv_https_setup.mjs`, then stop the inspector. This SDK step provisions public certificate material and prepares public trust files; it does not install trust on any client. For an existing commissioned TV, `tools/tv_trust_download.mjs` copies only its existing public root into the app for download. Its SHA-256 must match the stored authority fingerprint; the identity and private key stay unchanged. Never publish `.local` or its authority private key.
-
-## Verification and limits
-
-## 0.18.0 authority hardening

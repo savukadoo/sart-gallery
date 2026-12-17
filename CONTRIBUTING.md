@@ -4,7 +4,7 @@ Small, focused contributions are welcome. Describe the user-visible problem and 
 
 ## Set up
 
-Use Node.js 22 or newer and Python 3.11 or newer. Follow the [README](README.md#local-preview) to create `.venv`, install the locked dependencies and build the widget. The preview runs on loopback; development does not require a TV or Samsung account.
+Use a current security-patched Node.js 22 or 24 release and Python 3.11 or newer. With nvm, run `nvm install` and `nvm use` to select the version in `.nvmrc`. Follow the [README](README.md#local-preview) to create `.venv`, install the locked dependencies and build the widget. The preview runs on loopback; development does not require a TV or Samsung account.
 
 ```sh
 npm ci --ignore-scripts
@@ -17,7 +17,9 @@ npm run check
 .venv/bin/python tools/check_public_privacy.py
 ```
 
-The Samsung prerequisite downloads the pinned official Certificate Extension and verifies the archive, public CA files and licence manifest. Builds and signing helpers use the ignored `.local/samsung-ca/` cache; they never fall back to retained vendor copies. After setup, builds work offline with that verified cache. See the [prerequisite instructions](README.md#samsung-certificate-prerequisite) for licence information, offline setup and cache repair. Prerequisite tests use disposable archives and require no network or Samsung account.
+The build checks the official Samsung Certificate Extension and caches the verified public certificates under `.local/samsung-ca/`. See the [certificate instructions](design/install.md#samsung-certificate-prerequisite) for licence information, offline setup and cache repair. The tests use disposable archives and work without a network or Samsung account.
+
+The build writes the unpacked app to `dist/widget/`, the build record to `dist/build.json` and the unsigned widget to `dist/SART-Gallery-<version>-unsigned.wgt`. Use `.venv/bin/python tools/check_reproducible.py` to build twice and compare the results. Run `.venv/bin/python tools/release.py` to create a development ZIP with the public source and unsigned widget. Keep these outputs out of Git.
 
 For browser layout and remote-navigation checks:
 
@@ -56,7 +58,7 @@ Original contributions use AGPL-3.0-only, matching [LICENSE](LICENSE). Preserve 
 
 ## Maintaining CI and distributions
 
-CI runs logic tests, Python tests, build and licence validation, privacy checks, reproducibility checks and browser layout checks. CodeQL performs additional JavaScript and Python analysis. Actions are pinned to full commit hashes; Dependabot proposes updates. Review action changes and lockfile changes together with their upstream release notes.
+CI runs dependency advisory checks, logic tests, Python tests, build and licence validation, privacy checks, reproducibility checks and browser layout checks. CodeQL performs additional JavaScript and Python analysis. Remote Actions are pinned to full commit hashes; Dependabot proposes updates. Review action changes and lockfile changes together with their upstream release notes. See [dependency maintenance](design/dependency-maintenance.md) for runtime pins, Action audits and embedded libraries.
 
 When changing Python dependencies, update both `requirements.txt` and `requirements.lock`, retaining hashes for supported distributions. Verify installation on a clean supported Python version. The application has no runtime dependency on Playwright, Acorn or CI services.
 
