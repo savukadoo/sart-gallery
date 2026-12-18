@@ -92,6 +92,32 @@ The repository includes both compiled modules. To rebuild them from [the adapter
 
 </details>
 
+## Developing SART Gallery with AI
+
+If you use Codex, the [SART Gallery maintenance skill](skills/sart-gallery-maintenance/SKILL.md) helps you find the code behind a feature and choose the right tests. For example, adding a frame affects the picker, the slideshow and the picture sent to Samsung Art Mode. The skill explains how those pieces fit together and what to check on a real TV.
+
+<details>
+<summary>Install the skill in Codex and try it</summary>
+
+1. Clone this repository and open the `sart-gallery` folder in Codex.
+2. Paste this request into Codex and follow the installer prompts.
+
+   ```text
+   Use $skill-installer to install https://github.com/savukadoo/sart-gallery/tree/main/skills/sart-gallery-maintenance
+   ```
+
+3. In your next message, type `$sart-gallery-maintenance` followed by your request. If the skill doesn’t appear, restart Codex. [How Codex skills work](https://learn.chatgpt.com/docs/build-skills)
+
+Try one of these prompts in the project folder.
+
+- `$sart-gallery-maintenance` Add a maple frame. Keep existing frame choices intact and check the Art Mode preview.
+- `$sart-gallery-maintenance` Check whether pressing Down in the mat picker skips Done. If you can reproduce it, fix the navigation and add a regression test.
+- `$sart-gallery-maintenance` Check the Settings layout at 720p and 1080p, with and without Art Mode. Tell me what still needs a TV test.
+
+The skill doesn’t grant access to your TV, GitHub account or Samsung account. Keep signing keys, device identifiers and personal photos out of commits and screenshots.
+
+</details>
+
 ## Licence and artwork
 
 SART’s code, documentation and original interface assets use the [GNU AGPL v3 only](LICENSE). If you distribute a build, make its corresponding source and build materials available. See sections 6 and 13 for distribution and use of modified versions over a network. Third-party components retain [their own licences](NOTICE).
