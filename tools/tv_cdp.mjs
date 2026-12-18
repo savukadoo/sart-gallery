@@ -1,5 +1,6 @@
 // Standard Samsung web-app SDK inspector, forwarded to loopback by tv_inspector.py.
 import http from 'node:http';
+import {screenshotCommand} from './tv_capture.mjs';
 export async function connectTvInspector(port=9223) {
   const targets=await new Promise((resolve,reject)=>{
     const request=http.get({hostname:'127.0.0.1',port,path:'/json',agent:false,headers:{Connection:'close'}},response=>{
@@ -15,14 +16,22 @@ export async function connectTvInspector(port=9223) {
   const ws=new WebSocket(endpoint);let sequence=0;const pending=new Map();
   await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
   ws.addEventListener('close',()=>{for(const request of pending.values()){clearTimeout(request.timer);request.reject(new Error('TV inspector target closed; reconnect after normal app relaunch.'));}pending.clear();});
+  const listeners=new Map();
+  function subscribe(method,listener){
+    const set=listeners.get(method) || new Set();
+    set.add(listener);listeners.set(method,set);
+    return ()=>set.delete(listener);
+  }
   ws.addEventListener('message',event=>{
     const message=JSON.parse(String(event.data)),request=pending.get(message.id);
+    if(message.method)listeners.get(message.method)?.forEach(fn=>fn(message.params));
     if(request){pending.delete(message.id);clearTimeout(request.timer);message.error?request.reject(new Error(JSON.stringify(message.error))):request.resolve(message.result);}
   });
-  function command(method,params={}){return new Promise((resolve,reject)=>{
-    const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(new Error(method+' timed out'));},15000);
+  function send(method,params={},timeout=15000){return new Promise((resolve,reject)=>{
+    const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(new Error(method+' timed out'));},timeout);
     pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });}
+  const command=screenshotCommand(send,subscribe,read);
   async function read(expression){
     const response=await command('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
     if(response.exceptionDetails)throw new Error(JSON.stringify(response.exceptionDetails));

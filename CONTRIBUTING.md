@@ -38,6 +38,14 @@ The browser runner starts its own loopback server and temporary library. It does
 - Label browser simulations accurately. They do not establish Samsung keyboard behaviour, native Art integration, physical-phone transfers or real panel appearance.
 - Record hardware acceptance privately. Never uninstall to test an update: independently verify saved images, preferences and certificate identity survive.
 
+### Checking a screen on a TV
+
+With SART visible and its temporary SDK inspector running, set `SART_INSPECTOR_PORT` to the forwarded loopback port and run `node tools/tv_read.mjs`. The command saves `tv-gallery.png` and `tv-runtime.json` in `.local/qa/`. Use a fresh private subdirectory via `SART_QA_OUTPUT` for each run. Check the exit status before reviewing the image.
+
+The inspector tries a full-page PNG first. If it stalls, the test tool can replay the TV’s own paint commands. The JSON records `page`, `paint-replay` or `paint-replay-with-canvases`. The last method briefly uses lossless stills of SART’s frame canvases while recording and restores the originals before replay. Pause motion if separate layers prevent a complete capture.
+
+Review focus, text and clipping in the saved PNG. Keep both files private because they can contain photo names or pairing details. Samsung’s keyboard, native Art Mode, panel processing and physical screen edges still need separate verification. Close the temporary inspector when finished.
+
 ## Reusable maintenance skill
 
 [SART Gallery maintenance](skills/sart-gallery-maintenance/SKILL.md) provides instructions for coding assistants working on this project. It maps the source files, records the important feature contracts, and explains which automated, browser and hardware checks apply to a change. It contains no account information, personal paths or device inventory.
