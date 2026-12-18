@@ -99,6 +99,28 @@ test('NGA requests only its Commons category, paginates and keeps four metadata 
  assert.equal(calls[0].options.credentials,'omit');assert.equal(calls[0].options.cache,'no-store');
  assert.deepEqual((await new FindArtCatalog(async()=>json({batchcomplete:''})).search('nga','no result')).items,[]);
 });
+test('Commons groups matching labels but removes only duplicate files and records',async()=>{
+ const pages=[1,2,3,4,5].map(nga);
+ for(const page of pages){
+  const info=page.imageinfo[0];
+  info.url='https://upload.wikimedia.org/'+page.pageid+'.jpg';
+  info.sha1=String(page.pageid).repeat(40);
+ }
+ pages[1].imageinfo[0].sha1=pages[0].imageinfo[0].sha1;
+ pages[2].imageinfo[0].url=pages[0].imageinfo[0].url;
+ pages[4].imageinfo[0].extmetadata.Artist=meta('Another artist');
+ const catalog=new FindArtCatalog(async()=>json({query:{pages}}));
+ const {items}=await catalog.search('nga','landscape');
+ assert.deepEqual(items.map(i=>i.providerId),[1,4,5]);
+ assert.deepEqual(items.map(i=>i.variant),['Version 1 of 2','Version 2 of 2',undefined]);
+ assert.ok(items.every(i=>i.title==='A landscape'));
+});
+test('a failed Commons search names the selected museum and allows a fresh retry',async()=>{
+ let attempts=0;
+ const catalog=new FindArtCatalog(async()=>json(++attempts===1?{error:{code:'unavailable'}}:{query:{pages:{1:nga()}}}));
+ await assert.rejects(catalog.search('nga','ocean'),/National Gallery of Art search is unavailable/);
+ assert.equal((await catalog.search('nga','ocean')).items.length,1);
+});
 test('Artvee searches eight at a time with two bounded detail lookups and partial failure',async()=>{
  let pending=0,peak=0;const urls=[];
  const catalog=new FindArtCatalog(async url=>{urls.push(url);if(new URL(url).pathname==='/')return new Response(searchHtml([1,2,3,4,5,6,7,8]));pending++;peak=Math.max(peak,pending);await new Promise(r=>setTimeout(r,2));pending--;const id=Number(url.match(/art-(\d+)/)[1]);return new Response(id===2?'changed page':detail(id));});

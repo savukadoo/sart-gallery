@@ -24,7 +24,7 @@ if __name__ == '__main__':
             env = {**os.environ, 'SART_TEST_URL': 'http://127.0.0.1:' + str(server.server_port),
                    'SART_PLAYWRIGHT': 'playwright'}
             scripts = ['tests/documentation-screenshots.mjs'] if args.screenshots else [
-                'tests/settings-layout-browser.mjs', 'tests/framing-browser.mjs']
+                'tests/settings-layout-browser.mjs', 'tests/gallery-layout-browser.mjs', 'tests/framing-browser.mjs']
             for script in scripts:
                 subprocess.run(['node', script], cwd=ROOT, env=env, check=True, timeout=180)
         finally:

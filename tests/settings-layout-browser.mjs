@@ -35,6 +35,15 @@ try{
   const about=await p.locator('#dialog').evaluate(e=>{const r=e.getBoundingClientRect();return{top:r.top,bottom:r.bottom,left:r.left,right:r.right,overflow:e.scrollHeight-e.clientHeight,source:e.textContent.includes('https://github.com/search?q=sart-gallery+tizen')}});
   check(tag+': About and source address fit inside the viewport',about.top>=0&&about.bottom<=viewport.height&&about.left>=0&&about.right<=viewport.width&&about.overflow<=1);
   check(tag+': About shows how to find the public source',about.source);
+  await p.locator('[data-focus=about-help]').click();
+  const topics=await p.locator('.help-topics').evaluate(list=>{
+   const area=list.getBoundingClientRect(),buttons=[...list.children];
+   return {count:buttons.length,fit:buttons.every(button=>{
+    const r=button.getBoundingClientRect();
+    return r.top>=area.top+6&&r.bottom<=area.bottom-6&&button.scrollHeight<=button.clientHeight+1;
+   })};
+  });
+  check(tag+': every Help button and its focus ring fit without scrolling',topics.fit&&topics.count===(native?8:7));
   await context.close();
  }
  check('No application errors during layout checks',errors.length===0);

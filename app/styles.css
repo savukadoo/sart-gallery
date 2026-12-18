@@ -50,10 +50,31 @@ p { line-height:1.55; }
 .collection-shell h1 { font-size:2rem; margin:0 0 .4rem; }
 .collection-heading { display:flex; gap:1.1rem; align-items:center; }
 .collection-heading > .button { font-size:.75rem; flex-shrink:0; }
-.collection-artworks { grid-template-columns:repeat(5,minmax(0,1fr)); gap:.7rem; min-height:0; overflow-y:auto; padding:.45rem; margin:0 -.45rem; scroll-padding:.45rem; align-content:flex-start; }
+/* Three complete rows, including captions. Keep the focus gutter inside
+   each track so older TV engines don't drop it at the end of a scroll. */
+.collection-artworks {
+ grid-template-columns:repeat(5,minmax(0,1fr)); grid-auto-rows:max(7rem,calc(100% / 3));
+ gap:0 .85rem; min-height:0; overflow-y:auto; padding:0 .5rem; margin:0 -.5rem;
+ scroll-padding:.45rem 0; align-content:flex-start;
+}
+.collection-artworks .art-card {
+ display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto;
+ min-height:0; margin:0; align-self:center; height:calc(100% - .9rem);
+ align-items:stretch; justify-items:stretch;
+}
+/* Older Tizen stops scrolling at the final button's border. Extend the
+   scrollable area to the row edge without adding an empty grid row. */
+.collection-artworks .art-card:last-child::after {
+ content:""; position:absolute; top:100%; left:0; height:calc(.45rem + 1px);
+ width:1px; pointer-events:none;
+}
 .collection-artworks .art-card.featured { grid-column:auto; grid-row:auto; }
-.collection-artworks .art-card .image-wrap,.collection-artworks .art-card.featured .image-wrap { height:14vh; min-height:88px; }
-.collection-artworks .art-card .caption { padding:.45rem .1rem .25rem; min-height:2.45rem; }
+/* Take the image out of grid sizing. Tizen otherwise uses its intrinsic
+   aspect ratio and can paint the image over the title and artist. */
+.collection-artworks .art-card .image-wrap,.collection-artworks .art-card.featured .image-wrap { width:100%; height:100%; min-height:0; }
+.collection-artworks .image-wrap img { position:absolute; top:0; left:0; }
+.collection-artworks .art-card .caption { min-width:0; padding:.4rem .1rem .2rem; }
+.collection-artworks .artist { line-height:1.25; }
 .collection-shell .foot { margin-top:1rem; padding-top:.8rem; }
 @media(max-width:900px) { .collections-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-cover{height:26vh}.collection-artworks{grid-template-columns:repeat(3,minmax(0,1fr))}.collection-artworks .art-card.featured{grid-column:auto}.collection-heading{align-items:flex-start;flex-direction:column} }
 .art-card { text-align:left; min-width:0; padding:0; border-radius:.55rem; position:relative; background:none; }
@@ -234,8 +255,8 @@ dialog.help-options[open] { width:min(62rem,92vw); height:min(34rem,86vh); max-h
 dialog.help-options .dialog-top { align-items:center; }
 dialog.help-options .dialog-top h2,dialog.help-options .help-summary { margin:0; }
 .help-layout { display:grid; grid-template-columns:13rem minmax(0,1fr); gap:1.2rem; min-height:0; padding:.4rem; }
-.help-topics { display:flex; flex-direction:column; gap:.35rem; min-height:0; overflow:auto; padding:.45rem; scroll-padding:.5rem; }
-.help-topic { justify-content:flex-start; min-height:2.45rem; flex-shrink:0; width:100%; font-size:.8rem; padding:.45rem .65rem; text-align:left; }
+.help-topics { display:flex; flex-direction:column; gap:.35rem; min-height:0; overflow:auto; padding:.45rem; scroll-padding:.45rem; }
+.help-topic { justify-content:flex-start; min-height:2.2rem; flex:0 1 2.45rem; width:100%; font-size:.8rem; padding:.4rem .65rem; text-align:left; }
 .help-topic[aria-selected="true"] { background:#dfc698; color:#242321; border-color:#dfc698; }
 .help-content { min-width:0; min-height:0; overflow:auto; padding:.65rem .9rem; border:1px solid var(--line); border-radius:.65rem; scroll-padding:.8rem; }
 .help-content h3 { font-size:1.15rem; font-weight:500; margin:0 0 .9rem; }
@@ -587,6 +608,7 @@ dialog.native-manager-options[open] { width:88vw; height:84vh; max-height:88vh; 
 .native-library-error { min-height:1rem; font-size:.65rem; color:#e8c996; }
 .native-library-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:.75rem; min-height:0; }
 .native-library-card { min-width:0; min-height:0; overflow:hidden; border:1px solid #516072; border-radius:.5rem; padding:.45rem; background:#111820; text-align:left; display:flex; flex-direction:column; gap:.2rem; }
+.native-library-card > * { min-width:0; width:100%; max-width:100%; }
 .native-library-thumb { min-height:0; flex:1; display:flex; align-items:center; justify-content:center; position:relative; background:#080d13; overflow:hidden; }
 .native-library-thumb img { width:100%; height:100%; object-fit:contain; }
 .native-library-thumb > span { font-size:.7rem; color:var(--muted); }

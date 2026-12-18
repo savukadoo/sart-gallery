@@ -157,6 +157,31 @@ async function findArtRead(response,limit,signal){
   catch(error){await reader.cancel().catch(()=>{});throw error;}
   const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}return bytes;
 }
+// A museum can supply several scans of one painting. Collapse only an
+// identical file or record and distinguish the other scans in this result set.
+function commonsResults(pages,provider,selected){
+  const items=[],ids=new Set(),images=new Set(),files=new Set(),versions=new Map();
+  for(const page of pages){
+    const record=findArtRecord(provider,page);
+    if(!record||ids.has(record.id)||images.has(record.image))continue;
+    const digest=page.imageinfo[0].sha1;
+    if(typeof digest==='string'&&/^[0-9a-f]{40}$/i.test(digest)){
+      if(files.has(digest.toLowerCase()))continue;
+      files.add(digest.toLowerCase());
+    }
+    ids.add(record.id);
+    images.add(record.image);
+    const item={...record,sourceName:selected.name,catalogSourceId:selected.id};
+    items.push(item);
+    const key=JSON.stringify([record.artist,record.title]);
+    if(!versions.has(key))versions.set(key,[]);
+    versions.get(key).push(item);
+  }
+  for(const group of versions.values()){
+    if(group.length>1)group.forEach((item,index)=>{item.variant='Version '+(index+1)+' of '+group.length;});
+  }
+  return items;
+}
 export class FindArtCatalog {
   constructor(fetcher=(...args)=>fetch(...args)){this.fetcher=fetcher;this.cache=new Map();this.controller=null;this.generation=0;this.sources=normaliseFindSources();}
   configure(value){this.cancel();this.cache.clear();this.sources=normaliseFindSources(value);}
@@ -185,11 +210,11 @@ export class FindArtCatalog {
       let result;
       if(source==='nga'||selected.kind==='commons'){
         const url=new URL('https://commons.wikimedia.org/w/api.php');
-        url.search=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:'('+query.replace(/["\\|:()]/g,' ')+') incategory:"'+(selected.category||'Images from the National Gallery of Art')+'" filetype:bitmap',gsrnamespace:'6',gsrlimit:String(FIND_ART_PAGE_SIZE),gsroffset:String(page*FIND_ART_PAGE_SIZE),prop:'imageinfo',iiprop:'url|size|mime|extmetadata',iiurlwidth:'640',iiurlheight:'480',iiextmetadatalanguage:'en',iiextmetadatafilter:'ObjectName|Artist|DateTimeOriginal|LicenseShortName|LicenseUrl|Copyrighted'}).toString();
+        url.search=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:'('+query.replace(/["\\|:()]/g,' ')+') incategory:"'+(selected.category||'Images from the National Gallery of Art')+'" filetype:bitmap',gsrnamespace:'6',gsrlimit:String(FIND_ART_PAGE_SIZE),gsroffset:String(page*FIND_ART_PAGE_SIZE),prop:'imageinfo',iiprop:'url|size|mime|extmetadata|sha1',iiurlwidth:'640',iiurlheight:'480',iiextmetadatalanguage:'en',iiextmetadatafilter:'ObjectName|Artist|DateTimeOriginal|LicenseShortName|LicenseUrl|Copyrighted'}).toString();
         const json=await this.json(url.href,provider,signal);
-        if(json.error||!Object.prototype.hasOwnProperty.call(json,'batchcomplete')&&!json.query)throw new Error('This Commons category could not be searched. Try another subject.');
+        if(json.error||!Object.prototype.hasOwnProperty.call(json,'batchcomplete')&&!json.query)throw new Error(selected.name+' search is unavailable. Try again in a moment.');
         const pages=Object.values(json.query?.pages||{}).sort((a,b)=>a.index-b.index).slice(0,FIND_ART_PAGE_SIZE);
-        result={items:pages.map(item=>findArtRecord(provider,item)).filter(Boolean).map(item=>({...item,sourceName:selected.name,catalogSourceId:selected.id})),more:Number.isInteger(json.continue?.gsroffset)&&page<99};
+        result={items:commonsResults(pages,provider,selected),more:Number.isInteger(json.continue?.gsroffset)&&page<99};
       }else if(source==='artvee'){
         const url=new URL('https://artvee.com/');url.search=new URLSearchParams({s:query,posts_per_page:String(FIND_ART_PAGE_SIZE),paged:String(page+1)}).toString();
         const html=await this.text(url.href,source,signal),seeds=findArtArtveeSearch(html);
