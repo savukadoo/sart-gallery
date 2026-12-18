@@ -24,7 +24,8 @@ Relevant test entrypoints include:
 | Change | Useful checks |
 | --- | --- |
 | Upload transport, setup or identity | `tests/mobile.test.mjs`, `tests/mobile-server.test.mjs`, `tests/mobile-setup.test.mjs`, `tests/test_security.py` |
-| Native Art or styled export | `tests/native-art.test.mjs`, `tests/native-art-library.test.mjs`, `tests/native-art-tls.test.mjs`, `tests/native-composition.test.mjs`, `tests/native-composition-browser.mjs` |
+| Frame, mat, width or fit | `tests/core.test.mjs`, `tests/collections.test.mjs`, `tests/native-composition.test.mjs`, `tests/framing-browser.mjs` |
+| Native Art or styled export | `tests/native-art.test.mjs`, `tests/native-art-library.test.mjs`, `tests/native-art-tls.test.mjs`, `tests/native-composition.test.mjs`, `tests/framing-browser.mjs`. The separate `tests/native-composition-browser.mjs` fixture has its own setup. |
 | Collections, moves or removals | `tests/collections.test.mjs`, `tests/uploads.test.mjs`, `tests/collection-move-browser.mjs`, `tests/uploads-manager-browser.mjs` |
 | Find art, sources or batch save | `tests/find-art.test.mjs`, `tests/find-art-sources.test.mjs`, `tests/find-art-batch.test.mjs`, `tests/test_artvee_preview.py`, source-manager browser scripts |
 | Slideshow motion | `tests/slideshow-motion.test.mjs`, visible playing-slideshow checks |
@@ -35,7 +36,7 @@ Browser scripts have their own fixture/setup requirements. Read the chosen scrip
 
 ## Visual and remote acceptance
 
-`tools/run_browser_checks.py` starts an isolated loopback server/library for the main layout suite. Follow `CONTRIBUTING.md` for installing its browser or using an existing compatible Chromium executable. Use disposable data for other browser fixtures as well.
+Build the current preview with `tools/package_app.py`. Run `.venv/bin/python -B tools/run_browser_checks.py` for both `tests/settings-layout-browser.mjs` and `tests/framing-browser.mjs` against an isolated loopback gallery. Follow `CONTRIBUTING.md` for browser setup. The framing suite runs the real renderer with a simulated Samsung transport. Review its screenshots in `SART_QA_OUTPUT` or the default `.local/qa/framing-browser/`.
 
 Inspect the affected flow at 1920 × 1080 and 1280 × 720, with and without native Art capability where applicable. Include:
 
@@ -46,6 +47,19 @@ Inspect the affected flow at 1920 × 1080 and 1280 × 720, with and without nati
 - Saved-state readback after a move, removal, retry, appearance change or update.
 
 Browser screenshots and fixture flags establish browser behaviour only. Native Samsung IME, physical phone pickers, foreground playback, panel appearance and native Art handoff require the corresponding real device. State an unavailable acceptance path explicitly rather than treating simulated success as hardware acceptance.
+
+### Check a frame or mat change
+
+1. Open a picture without a width override. Check that it inherits Standard on a fresh library and Wide when Wide is shared. Use the remote to reach the last frame, move through Finish → Width → Colour, and reach No mat and Done. Restore a colour and confirm the previous width and finish return.
+2. Compare a portrait and a landscape with Fit image and Fill space. Check the opening, corners, shadows and cropped edges in preview and playback. Switch back to an older style and check for a leftover painted frame. Reopen the picture after reload.
+3. In Settings, cancel a draft and check that the picture still has its own look. Apply a different draft to all artwork in a disposable library. Verify all four shared fields change and each picture retains its fit.
+4. Check the styled 4K preview against the player and compare with the original option. A repeat send should reuse the live copy. A visible width change should produce a distinct style. Changing width under No mat should leave its identity unchanged. On a supported TV, check the native result for a second mat. On an unsupported TV, confirm the SART controls still work and native actions stay hidden.
+
+Extend the explicit width cases in `tests/native-composition.test.mjs` and `tests/framing-browser.mjs` when adding a size. The framing suite simulates one send to an empty library. For reuse, check the matching tests and the separate `tests/native-composition-browser.mjs` scenario that shows the same style twice with one save.
+
+### README images
+
+Run `.venv/bin/python -B tools/run_browser_checks.py --screenshots` only when refreshing the public images. This runs `tests/documentation-screenshots.mjs` instead of the layout suites. It replaces `collections.jpg`, `frame-and-mat.jpg` and `artwork.jpg` under `design/screenshots/`. Review `water-lilies.png` and `mat.png` separately. Check all changed pictures, metadata and README captions before staging. Use only demo artwork and keep raw hardware evidence private.
 
 ## Authorized TV testing
 
@@ -65,6 +79,6 @@ The current repository checker scans working-tree content and checks indexed pat
 
 Preserve software notices, artwork provenance and the distinction between public certificates and private keys. A privacy pass does not establish third-party redistribution permission. Read the current `NOTICE` and prerequisite policy rather than assuming a certificate is AGPL/MIT because a helper is.
 
-After a push, verify the remote SHA and wait for the relevant CI jobs. Check the weekly dependency audit separately. CI is not a Samsung store certification or hardware-acceptance result.
+After a push, verify the remote commit. If using a one-time deploy key, remove that exact key from the repository and clear the local identity as soon as the Git operation ends, including on failure. Verify removal before waiting for CI. Check both runtime combinations and Browser layout for the pushed commit. The scheduled dependency audit runs separately. Keep CI, Samsung store certification and hardware acceptance distinct.
 
-The skill's instructions, references, metadata and examples must remain free of personal/device information. Resolve links, validate the skill structure with the skill-authoring tools available in the maintenance environment, and forward-test substantial changes on a realistic read-only task. Keep evaluation artifacts private and outside source exports. Report actual checks and remaining limits concisely.
+The skill's instructions, references, metadata and examples must remain free of personal/device information. Resolve links, validate the skill structure with the skill-authoring tools available in the maintenance environment, and forward-test substantial changes on a realistic read-only task. When syncing a local installation, compare the full skill directory with the published commit, including references and UI metadata. Keep evaluation artifacts private and outside source exports. Report actual checks and remaining limits concisely.

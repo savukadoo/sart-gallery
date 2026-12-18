@@ -1,6 +1,6 @@
 ---
 name: sart-gallery-maintenance
-description: Develop, review and validate SART Gallery, the Samsung Tizen TV art and photo app, including remote navigation, collections, uploads, native Frame Art Mode and build tooling. Use with the SART repository; the separate ART Frame Uploader macOS app has a different architecture.
+description: Develop, review and test SART Gallery for Samsung Tizen TVs. Use for remote navigation, collections, uploads, frames, mat finishes and widths, Samsung Art Mode exports, builds and publication checks. The separate ART Frame Uploader macOS app has its own workflow.
 license: AGPL-3.0-only
 ---
 
@@ -36,15 +36,21 @@ Keep SART copies, bundled artwork and Samsung native Art copies distinct. Destru
 
 Saved photos may be IndexedDB blobs on a TV's file origin. Read a saved `photo.blob` directly when bytes are needed; a fetch of its object URL can fail even when display succeeds. Keep CSP protections intact.
 
+### Frames, mats and fit
+
+First establish where the user changed the look. **Frame & mat** in the player saves each choice for that picture immediately. **Choose look** in Settings previews a draft until **Apply to all artwork**. Applying replaces the frame, mat colour, finish and width across pictures while preserving each picture's fit. Cancel or Back discards the draft.
+
+Trace appearance changes through the picker, player and optional 4K export using [the rendering guide](references/architecture.md#frames-mats-and-fit). Check old saved looks, portrait and landscape images, and the return from **No mat** before changing how a look is saved or matched.
+
 ### Connections and native Art
 
 Keep the shared phone/computer Add photos flow coherent. HTTPS protects the page and pairing; WebRTC transports the image bytes. Retain the TV's explicit device approval, bounded requests/transfers, session expiry, cancellation and durable-save acknowledgement. WebRTC encryption alone does not authenticate an HTTP-delivered page.
 
 Ordinary uploads run without a companion computer after setup. Initial issuance and later renewal of the TV's HTTPS certificate still use development-computer tooling; sending devices also need manual trust. Check `design/https.md` before claiming a completely computer-free setup.
 
-Offer native Art integration only when supported-model and service checks succeed. Preserve peer pinning and host binding. A native upload, a selected image and entry into Art Mode are different operations: verify their acknowledgements/readback before reporting success. Samsung controls native Art power/sensor behaviour after handoff.
+Offer native Art integration only when supported-model and service checks succeed. Preserve peer pinning and host binding. After a firmware update, check the read-only capability probes before changing compatibility rules. Avoid pinning support to a single Art API version. Verify upload, selected artwork and entry into Art Mode separately. Samsung controls native Art power and sensor behaviour after handoff.
 
-When exporting SART's look, compose the frame, mat, bevel and fit into the image. Keep original and styled native-copy identities separate, reuse only a verified matching copy, and confirm Samsung's additional mat is disabled for a styled export. See `design/native-art.md` and the current native modules for the supported flow.
+**Include SART frame & mat** bakes the visible surround and fit into a JPEG. Keep original and styled copies separate. Reuse only a verified matching copy and confirm Samsung's additional mat is disabled for a styled export. See [native copy matching](references/architecture.md#samsung-art-mode) and `design/native-art.md`.
 
 ### Build, security and content rights
 
