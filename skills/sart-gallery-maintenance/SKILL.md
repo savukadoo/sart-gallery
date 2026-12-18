@@ -1,6 +1,6 @@
 ---
 name: sart-gallery-maintenance
-description: Develop, review and test SART Gallery for Samsung Tizen TVs. Use for remote navigation, collections, uploads, frames, mat finishes and widths, Samsung Art Mode exports, builds and publication checks. The separate ART Frame Uploader macOS app has its own workflow.
+description: Develop, review and test SART Gallery for Samsung Tizen TVs. Use for on-device screenshots, visual checks, remote navigation, collections, uploads, frames and mats, Samsung Art Mode exports, builds and publication. The separate ART Frame Uploader macOS app has its own workflow.
 license: AGPL-3.0-only
 ---
 
@@ -27,6 +27,8 @@ SART uses one web-widget package across supported Tizen versions. Preserve the s
 Keep every visible action reachable with a remote. A modal must have an initial focus, reachable confirmation/cancellation, a reliable Back path and sensible focus restoration. Entering Find art should not immediately trap the user in the system keyboard. Verify text entry and keyboard dismissal separately from ordinary button navigation.
 
 Check layouts at the repository's TV viewport sizes and safe insets, including long artwork titles and collection names. Constrain and wrap text rather than allowing it to widen a dialog. Focus outlines should follow the control's shape. Prevent collection scrolling from displacing the header when focus returns to the top. Keep controls consistent between capability branches.
+
+For visible changes, [check the affected screen on each authorized TV](references/validation.md#capture-and-review-a-tv-screen) when available. Inspect the saved image even when automated checks pass. If the normal screenshot times out on The Frame, the capture tool can replay the app's drawing commands. Report browser results, TV captures and physical observations separately.
 
 ### Saved state and artwork
 

@@ -15,7 +15,8 @@ All code paths in this reference are relative to the SART checkout. Inspect the 
 | Native Samsung Art integration | `app/native-art.mjs`, `app/native-art-library.mjs`, `app/native-art-manager.mjs`, `app/native-art-worker.mjs`, `app/native-art-tls.mjs` | `design/native-art.md` |
 | Find art, source configuration and batch saves | `app/find-art.mjs`, `app/find-art-sources.mjs`, `app/find-sources-manager.mjs`, `app/find-art-batch.mjs`, `app/response-limits.mjs` | `design/find-art.md` |
 | Optional desktop library service and preview | `companion/server.py`, `companion/manage.mjs`, `companion/manage.css` | `README.md`, `design/https.md` |
-| Packaging, prerequisites and installation | `tools/package_app.py`, `tools/samsung_ca.py`, `tools/tv.py`, `tools/tv_signing.py`, `tools/tv_inspector.py` | `README.md`, `CONTRIBUTING.md` |
+| Packaging, prerequisites and installation | `tools/package_app.py`, `tools/samsung_ca.py`, `tools/tv.py`, `tools/tv_signing.py` | `README.md`, `CONTRIBUTING.md` |
+| TV screenshots and remote input | `tools/tv_inspector.py` starts the SDK session, `tools/tv_cdp.mjs` connects to SART, `tools/tv_read.mjs` saves the screen and `tools/tv_capture.mjs` handles capture and replay | [Capture and review a TV screen](validation.md#capture-and-review-a-tv-screen), `tests/inspector-capture.test.mjs` |
 | Dependency and CI checks | `tools/check_dependencies.py`, `tools/setup_ci.py`, `.github/workflows/ci.yml`, `.github/workflows/dependency-audit.yml` | `design/dependency-maintenance.md` |
 | TLS source and provenance | `tools/tls/server.c`, `tools/tls/config.h`, `tools/tls/native-client.c`, `tools/tls/native-client-config.h`, `tools/build_tls.py`, `tools/build_native_art_tls.py` | `LICENSES/provenance.json`, `app/assets/tls-license.json`, `app/assets/native-art-tls-license.json` |
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "SART Gallery maintenance"
-  short_description: "Develop and validate SART Gallery for Samsung TVs"
-  default_prompt: "Use $sart-gallery-maintenance to review my SART Gallery change, check remote navigation and saved settings, and flag any Samsung Art Mode behaviour that needs a TV test."
+  short_description: "Develop SART Gallery and check layouts on Samsung TVs"
+  default_prompt: "Use $sart-gallery-maintenance to review my SART Gallery change, check remote focus and saved settings, and explain what the TV screenshots show and what still needs a physical check."

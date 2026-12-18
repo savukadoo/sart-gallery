@@ -29,6 +29,7 @@ Relevant test entrypoints include:
 | Collections, moves or removals | `tests/collections.test.mjs`, `tests/uploads.test.mjs`, `tests/collection-move-browser.mjs`, `tests/uploads-manager-browser.mjs` |
 | Find art, sources or batch save | `tests/find-art.test.mjs`, `tests/find-art-sources.test.mjs`, `tests/find-art-batch.test.mjs`, `tests/test_artvee_preview.py`, source-manager browser scripts |
 | Slideshow motion | `tests/slideshow-motion.test.mjs`, visible playing-slideshow checks |
+| TV screenshot tooling | `node --test tests/inspector-capture.test.mjs` covers capture, replay and cleanup with a simulated inspector. Check the affected screen on an authorized TV separately. |
 | Signing, CA preparation or sign-in | `tests/test_samsung_ca.py`, `tests/test_samsung_login.py`, `tests/test_tv_development.py` |
 | Public export or privacy rules | `tests/test_public_privacy.py`, `tools/check_repository.py --tracked`, inspection of staged files and source-bundle contents |
 
@@ -68,6 +69,29 @@ Use only the target and access authorized for the current task. Obtain addresses
 Before an update, capture private counts and state digests for saved images, collections, preferences and HTTPS identity. Install over the existing app and compare those values afterwards. Do not publish the underlying library or identifiers. A successful installation, a running process, foreground visibility and observed feature behaviour are separate findings.
 
 For destructive test coverage, use a clearly identified synthetic item and verify unrelated items remain. For native Art, verify upload, thumbnail, selected image and mode state as separate operations. Clean up that test's own fixtures and temporary inspector/listeners, and leave the user's app/data in the requested state. Stop when identity, certificate or state readback is inconsistent.
+
+### Capture and review a TV screen
+
+For a layout change, repeat the same remote actions on The Frame and Crystal when both are authorized and available. Compare the same artwork, fit, focus and scroll position. Check the extra Samsung Art controls on supported TVs and the space left on TVs without them.
+
+1. Use the temporary SART SDK inspector for the intended TV. Starting `tools/tv_inspector.py` relaunches the app. Confirm `--tv` and `--model` against the private configuration before starting it, then navigate to the affected screen. Export `SART_INSPECTOR_PORT` with the session's forwarded loopback port (`localPort`). Keep SART visible and let transitions finish.
+2. From the checkout root, save each view in a fresh private directory. The filenames repeat, so a failed run in an old directory can leave a misleading PNG.
+
+   ```sh
+   test -n "$SART_INSPECTOR_PORT" &&
+     mkdir -p .local/qa &&
+     shot_dir=$(mktemp -d .local/qa/screen.XXXXXX) &&
+     printf '%s\n' "$shot_dir" &&
+     SART_QA_OUTPUT="$shot_dir" node tools/tv_read.mjs
+   ```
+
+3. Check for a zero exit status and open `tv-runtime.json` in the printed directory. Require `visibility` to be `visible`, check the intended screen and compare the PNG dimensions with the reported viewport. Record `captureMethod` with the result. A background page, capture error or missing image leaves the visual check pending.
+4. Open `tv-gallery.png` at full resolution. Inspect the entire focus ring, text, buttons, dialog edges and alignment. Check frame corners, mat width and bevels against the artwork. Repeat after scrolling back to the top or returning from a dialog. After a fix, reproduce the same state and compare the two images.
+5. Stop the inspector you started with `--stop` for the same target and model. Check that the session closed and the TV returned to the intended state. Keep screenshots, runtime JSON and inspector logs private. They may contain photos, names, device details or pairing codes.
+
+**If the screenshot stalls.** The standard full PNG request tries `page` first. On timeout or an invalid PNG, the tool automatically tries `paint-replay` using the TV's own drawing commands. For frame previews, `paint-replay-with-canvases` briefly substitutes lossless stills and restores the canvases before replay. If the tool cannot record one complete layer, pause motion, wait for overlays to settle and retry the same view. Report a remaining failure and request a photo if needed.
+
+**What still needs a physical check.** The PNG shows SART's rendered view. Verify Samsung's keyboard over the search controls, native Art Mode handoff, panel brightness, contrast and physical edge cropping on the display. Observe motion over time. A single still cannot establish slideshow timing or pan and zoom.
 
 ## Publication and skill maintenance
 
