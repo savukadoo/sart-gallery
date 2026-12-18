@@ -74,7 +74,9 @@ The first build downloads and verifies [Samsung’s public certificates](design/
 
 On the TV, open **Settings → About → Help guide**. For a bug report, please [remove personal details from screenshots and logs](SUPPORT.md). [Report security issues privately](SECURITY.md).
 
-[Contributing and tests](CONTRIBUTING.md) · [Engineering guide](design/engineering-handover.html) · [GitHub checks](https://github.com/savukadoo/sart-gallery/actions/workflows/ci.yml)
+[Contributing and tests](CONTRIBUTING.md) · [Engineering guide](design/engineering-handover.html) · [CI workflow](.github/workflows/ci.yml)
+
+To see the latest test results, open **Actions → CI** on GitHub.
 
 <details>
 <summary>Rebuilding the two TLS modules on an Apple silicon Mac</summary>
@@ -99,11 +101,13 @@ If you use Codex, the [SART Gallery maintenance skill](skills/sart-gallery-maint
 <details>
 <summary>Install the skill in Codex and try it</summary>
 
-1. Clone this repository and open the `sart-gallery` folder in Codex.
-2. Paste this request into Codex and follow the installer prompts.
+1. Clone this repository or use **Code → Download ZIP** on GitHub and unzip it. Open the project folder in Codex.
+2. Paste this request into Codex to install the copy that came with the project.
 
    ```text
-   Use $skill-installer to install https://github.com/savukadoo/sart-gallery/tree/main/skills/sart-gallery-maintenance
+   Install the Codex skill from the local folder skills/sart-gallery-maintenance
+   for my user account. Include the entire folder and check with me before
+   replacing an existing copy.
    ```
 
 3. In your next message, type `$sart-gallery-maintenance` followed by your request. If the skill doesn’t appear, restart Codex. [How Codex skills work](https://learn.chatgpt.com/docs/build-skills)

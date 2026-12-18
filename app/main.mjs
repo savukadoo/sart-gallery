@@ -20,7 +20,7 @@ import { helpTopics } from './help.mjs';
 
 const root = document.getElementById('app');
 const dialog = document.getElementById('dialog');
-const version = safeText(window.SART_CONFIG?.version || '0.21.0');
+const version = safeText(window.SART_CONFIG?.version || '0.21.1');
 const objects = new Map();
 const state = { photos: [], tab: 'gallery', view: 'gallery', current: '', activeCollection:'', collectionFocus:'', collectionStart:0, settings: { ...DEFAULTS },
   favourites: [], looks: {}, connection: null, syncing: false, online: false, playing: false,
@@ -524,7 +524,7 @@ function dialogHead(title) {
 
 function aboutDialog() {
   const p=platformStatus();
-  showDialog(`${dialogHead('SART Gallery')}<p>Your art. A quieter screen.</p><p>Your uploaded photos are saved on this device. Add photos connects your phone, tablet or computer directly to this TV over home Wi-Fi, with no companion or cloud photo storage. The upload page and pairing use HTTPS, and photo transfers are encrypted. First-time public certificate downloads use a separate temporary HTTP setup page. Only approve devices you recognise.</p><p>SART Gallery includes no advertising or analytics. Display copies omit location metadata. Four included collections contain 60 public-domain artworks, with source credits from the Art Institute of Chicago, Cleveland Museum of Art and Artvee. All included images are available offline.</p><p class="muted">Version ${version} · ${p.tv?'Samsung TV':'Browser preview'} · ${p.width} × ${p.height} app viewport<br>Screensaver: ${safeText(p.screensaver)}<br>Source (AGPL-3.0-only): ${safeText(window.SART_CONFIG.sourceUrl||'https://github.com/savukadoo/sart-gallery')}</p><div class="dialog-actions">${button('help-guide','Help guide','','primary','about-help','data-nav-up="close-dialog" data-nav-right="dialog-done"')}${button('close-dialog','Done','','','dialog-done','data-nav-up="close-dialog" data-nav-left="about-help"')}</div>`,'about-help',()=>dialog.classList.add('about-options'));
+  showDialog(`${dialogHead('SART Gallery')}<p>Your art. A quieter screen.</p><p>Your uploaded photos are saved on this device. Add photos connects your phone, tablet or computer directly to this TV over home Wi-Fi, with no companion or cloud photo storage. The upload page and pairing use HTTPS, and photo transfers are encrypted. First-time public certificate downloads use a separate temporary HTTP setup page. Only approve devices you recognise.</p><p>SART Gallery includes no advertising or analytics. Display copies omit location metadata. Four included collections contain 60 public-domain artworks, with source credits from the Art Institute of Chicago, Cleveland Museum of Art and Artvee. All included images are available offline.</p><p class="muted">Version ${version} · ${p.tv?'Samsung TV':'Browser preview'} · ${p.width} × ${p.height} app viewport<br>Screensaver: ${safeText(p.screensaver)}<br>Find source (AGPL-3.0-only): ${safeText(window.SART_CONFIG.sourceUrl||'https://github.com/search?q=sart-gallery+tizen')}</p><div class="dialog-actions">${button('help-guide','Help guide','','primary','about-help','data-nav-up="close-dialog" data-nav-right="dialog-done"')}${button('close-dialog','Done','','','dialog-done','data-nav-up="close-dialog" data-nav-left="about-help"')}</div>`,'about-help',()=>dialog.classList.add('about-options'));
   dialog.querySelector('[data-focus="close-dialog"]').dataset.navDown='about-help';
 }
 

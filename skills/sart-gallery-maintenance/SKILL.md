@@ -64,7 +64,9 @@ Artwork permissions are separate from the software licence. Preserve `ARTWORK-RI
 
 ## Keep the skill and public repository portable
 
-Keep this skill free of identifiable people/accounts and use relative project links. Use reserved documentation addresses when examples are necessary. Exclude personal contact details, live network addresses, device serials/DUIDs/MACs, native-library IDs, account tokens, private keys and signing profiles from the skill and public project documentation. In other repository documents, preserve intended public project URLs and required third-party attribution; those are separate from private user information. Use a disposable demo library for public screenshots.
+Use relative links for project files. Keep the project owner's username out of guides, installer prompts, URLs, metadata, app screens, tests and downloads. Preserve access to the source and keep required third-party attribution. Check filenames and unpacked contents, including the widget inside the development ZIP.
+
+Use reserved documentation addresses for examples and a disposable demo library for screenshots. Exclude personal contact details, live network addresses, device serials/DUIDs/MACs, native-library IDs, account tokens, private keys and signing profiles from public material.
 
 Private diagnostics, saved-state snapshots and hardware evidence belong outside the public export boundary. Run `tools/check_repository.py --tracked` before publication and inspect the actual staged/committed files. Review retained third-party notices separately from user information; do not remove required attribution to make a privacy check pass.
 

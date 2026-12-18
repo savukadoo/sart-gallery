@@ -85,7 +85,9 @@ Source/build instructions and pinned TLS source downloads are in README.md.
 When sharing an executable, provide access to the corresponding SART source
 and required third-party source/build materials under AGPLv3 section 6.
 Modified versions supporting remote network interaction must also meet
-AGPLv3 section 13. Public source: https://github.com/savukadoo/sart-gallery
+AGPLv3 section 13. This project's development ZIP includes the source.
+Find SART Gallery for Samsung Tizen TVs on GitHub and choose Code > Download ZIP.
+https://github.com/search?q=sart-gallery+tizen
 
 Samsung's operating system, TV-provided Web APIs and socket runtime are
 platform components, not SART-owned software. No licence to Samsung

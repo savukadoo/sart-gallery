@@ -3,6 +3,12 @@ from pathlib import Path
 import ipaddress,json,re
 from public_files import ROOT,public_files
 
+# Check the project URL pattern even in a downloaded ZIP with no Git metadata.
+# Third-party dependency and artwork links must retain their original credits.
+PROJECT_ACCOUNT_URL = re.compile(
+    rb'(?:github\.com[/:](?:repos/)?|raw\.githubusercontent\.com/)'
+    rb'[a-z0-9-]+/sart-gallery(?![a-z0-9_-])', re.I)
+
 def check_privacy(root=ROOT):
     root=Path(root)
     configuration=root/'.local/developer-targets.json'
@@ -14,6 +20,8 @@ def check_privacy(root=ROOT):
     problems=[];files=public_files(root)
     for file in files:
         data=file.read_bytes();relative=file.relative_to(root).as_posix()
+        if PROJECT_ACCOUNT_URL.search(data):
+            problems.append((relative,'hard-coded GitHub account in project URL'))
         if str(Path.home()).encode()+b'/' in data:
             problems.append((relative,'personal home-directory path'))
         for address in known:

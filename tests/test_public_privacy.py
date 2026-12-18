@@ -34,6 +34,25 @@ class PublicPrivacyTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'configured device/computer address'):
             check_privacy(self.root)
 
+    def test_project_links_cannot_disclose_an_owner_in_a_download(self):
+        project='example-owner/SART-Gallery'
+        for name,link in (
+            ('README.md','https://github.com/'+project+'/tree/main/skills'),
+            ('package.json','git@github.com:'+project+'.git'),
+            ('app/runtime-config.js','https://api.github.com/repos/'+project),
+            ('NOTICE','https://raw.githubusercontent.com/'+project+'/main/README.md'),
+            ('mobile/index.html','https://codeload.github.com/'+project+'/zip/main'),
+        ):
+            with self.subTest(name=name):
+                path=self.root/name
+                path.write_text(link)
+                with self.assertRaisesRegex(RuntimeError,'hard-coded GitHub account') as error:
+                    check_privacy(self.root)
+                self.assertNotIn(project,str(error.exception))
+                path.write_text('Public project file.\n')
+        (self.root/'README.md').write_text('[CI](.github/workflows/ci.yml) https://github.com/example/dependency')
+        self.assertTrue(check_privacy(self.root)['passed'])
+
     def test_binary_home_paths_and_private_key_files_block_export(self):
         binary=self.root/'app/example.wasm';binary.write_bytes(b'\0asm'+str(Path.home()).encode()+b'/build/file.c')
         with self.assertRaisesRegex(RuntimeError,'personal home-directory path'):

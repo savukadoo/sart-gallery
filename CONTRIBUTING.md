@@ -46,6 +46,8 @@ The whole `skills/sart-gallery-maintenance/` folder can be copied into an agent'
 
 ## Keep the public repository clean
 
+Keep personal account names out of documentation, sample commands, package metadata and app screens. Use relative links for project files and check the contents of downloads, including the widget inside the development ZIP. Retain third-party credits and licence notices.
+
 Do not commit credentials, signing profiles, certificate private keys, personal photos, deployment reports, screenshots of your network, device addresses, serial numbers or DUIDs. Use reserved example addresses in documentation. Redact private data before filing issues.
 
 `tools/public_files.py` defines the source/export boundary. CI checks tracked files against that boundary and scans public content for private material. Run `python tools/check_repository.py --tracked` from this standalone repository before pushing. Only stage files you reviewed; avoid force-adding ignored files.
